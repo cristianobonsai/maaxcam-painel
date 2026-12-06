@@ -27,7 +27,7 @@ No modo Interno, o quadro **Conexão SFTP** (**1**) mostra o **Host / Porta**, o
 ![Janela de envio e status do último envio](img:gerenciar-integracao-03-janela-status)
 
 - **Janela de envio** (**1**), no modo Interno: define em que horário a câmera envia as fotos. **24 horas**, **Comercial** (das 07:00 às 18:30) ou **Manual**, em que você escolhe o início e o fim. A barra mostra, em azul, o período escolhido sobre as 24 horas do dia. Fora da janela, as fotos não são enviadas.
-- **Status** (**2**): mostra o **último envio** e o resultado: **OK**, **Erro** ou **Pulado (fora do horário)**.
+- **Status** (**2**): mostra o **último envio** e o resultado: **OK**, **Erro**, **Ignorado** ou **Pulado (fora do horário)**. Em **Erro** e **Ignorado**, o motivo aparece escrito logo abaixo. **Ignorado** quer dizer que a câmera mandou um evento que não tinha o necessário para ser enviado.
 
 Logo abaixo, o quadro **Capturas recebidas** lista as fotos mais recentes, com filtros **Todas**, **Enviadas**, **Erro** e **Fora do horário**. As fotos enviadas com sucesso são apagadas logo depois do envio, então essa lista costuma ficar vazia. As que deram erro ficam guardadas por cerca de 1 hora, para você conferir.
 
@@ -42,12 +42,26 @@ No modo Externo, a configuração é feita no menu de eventos (webhook) da próp
 
 O endereço do webhook só aparece depois que você salva com o modo Externo ativado.
 
-## 5. Vínculo de segurança
+## 5. Modo Externo: câmera Intelbras VIP 94180
 
-![Câmera vinculada e botão de reset](img:gerenciar-integracao-05-externo-vinculo)
+![Endereço único para a câmera Intelbras](img:gerenciar-integracao-05-externo-intelbras)
+
+Na Intelbras os campos são diferentes dos explicados acima:
+
+1. Em **Modelo de câmera homologado** (**1**), escolha a **Intelbras VIP 94180** e clique em **Salvar**.
+2. No quadro **Webhook** (**2**), copie o endereço de **Servidor da plataforma**.
+3. Na câmera, abra a tela **Servidor da plataforma**, cole o endereço inteiro, ligue **Ativar** e clique em **Aplicar**. O campo **Token** pode ficar vazio.
+4. No envio de imagens da câmera, marque **Imagem original**. Não é preciso montar o conteúdo enviado (JSON); se você montar, siga o aviso que aparece abaixo do endereço no painel.
+5. Confira na câmera o **fuso horário de Brasília** e deixe o ajuste automático de hora (**NTP**) ligado. Com a hora errada, a Carbigdata pode recusar o envio.
+
+Só vão para a Carbigdata as leituras completas, com 7 letras e números, em que a câmera marca na foto onde leu. As demais aparecem no **Status** como **Ignorado**.
+
+## 6. Vínculo de segurança
+
+![Câmera vinculada e botão de reset](img:gerenciar-integracao-06-externo-vinculo)
 
 No modo Externo, o **Vínculo de segurança** (**1**) prende a chave à câmera física que a usar primeiro, para que o mesmo cadastro não seja reaproveitado em outro endereço:
 
-- Enquanto nenhuma foto chegou, aparece **Aguardando primeira captura**. O endereço de rede (MAC) da câmera é travado automaticamente na primeira detecção.
-- Depois, aparece **Câmera vinculada**, com o MAC e o **endereço cadastrado** (o da aba **Localização**).
+- Enquanto nenhuma foto chegou, aparece **Aguardando primeira captura**. O endereço de rede (MAC) da câmera é travado automaticamente na primeira detecção. Na Intelbras, o que fica travado é o **Nº do Dispositivo** configurado na câmera, e o painel mostra **Dispositivo** no lugar de MAC.
+- Depois, aparece **Câmera vinculada**, com o MAC (ou o Dispositivo) e o **endereço cadastrado** (o da aba **Localização**).
 - Se você precisar **trocar o equipamento** (defeito, queima, manutenção), use **Resetar vínculo da câmera**. O painel mostra o endereço cadastrado e avisa que a nova câmera precisa ser instalada **exatamente nesse mesmo endereço**, senão as fotos serão enviadas para o lugar errado dentro da Carbigdata. Para confirmar, marque a caixa **Confirmo que a câmera será instalada neste mesmo endereço** e clique em **Confirmar reset**.
