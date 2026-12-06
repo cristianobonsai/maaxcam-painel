@@ -31,11 +31,17 @@ No modo Interno, o quadro **Conexão SFTP** (**1**) mostra o **Host / Porta**, o
 
 Logo abaixo, o quadro **Capturas recebidas** lista as fotos mais recentes, com filtros **Todas**, **Enviadas**, **Erro** e **Fora do horário**. As fotos enviadas com sucesso são apagadas logo depois do envio, então essa lista costuma ficar vazia. As que deram erro ficam guardadas por cerca de 1 hora, para você conferir.
 
-## 4. Modo Externo: modelo e webhook
+## 4. Modo Externo: câmeras Hikvision
 
-![Modelo de câmera e campos do webhook](img:gerenciar-integracao-04-externo-webhook)
+![Modelo Hikvision e campos do webhook](img:gerenciar-integracao-04-externo-webhook)
 
-No modo Externo, a configuração é feita no menu de eventos (webhook) da própria câmera:
+O modo Externo funciona com três modelos já homologados:
+
+- **Hikvision iDS-TCM403-BI** (explicado nesta seção);
+- **Hikvision iDS-2CD7A26G0/P-IZHS** (explicado nesta seção);
+- **Intelbras VIP 94180** (explicado na seção 5).
+
+Nas duas Hikvision, a configuração é feita no menu de eventos (webhook) da própria câmera:
 
 1. **Modelo de câmera homologado** (**1**): escolha o modelo da sua câmera. Só aparecem os modelos já validados.
 2. **Webhook** (**2**): o painel mostra os campos com os **mesmos nomes** do menu da câmera: **Host IP Address/Domain Name**, **Host Port**, **Version** e **Host URL**. Copie cada um com o botão **Copiar** e cole no campo de mesmo nome. Os outros campos da câmera ficam assim: **Authentication Mode** = None, **Upload Binary Image** = habilitado e **Output Binary Image in BMP Format** = habilitado.
