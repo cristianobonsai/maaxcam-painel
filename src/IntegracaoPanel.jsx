@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { api, ApiError } from './lib/api'
 import { usePermissions } from './hooks/usePermissions'
+import { urlComPorta } from './lib/webhook'
+
+// Modelo que recebe o endereco inteiro num campo so e e vinculado pelo numero do dispositivo.
+const MODELO_INTELBRAS = 'intelbras_vip94180_lpr_ia_ft'
 
 const msg = (e) => (e instanceof ApiError ? e.message : 'Erro inesperado.')
 
@@ -527,6 +531,19 @@ export default function IntegracaoPanel({ id }) {
             <Card title="Webhook" icon={ICONS.link}>
               {!data.webhook_url || !webhook ? (
                 <p className="text-sm text-slate-400">A URL do webhook é gerada automaticamente na primeira vez que você salvar com o modo Externo ativado.</p>
+              ) : form.modeloCamera === MODELO_INTELBRAS ? (
+                <>
+                  <div className="space-y-1">
+                    <div className="text-xs uppercase tracking-wide text-slate-400">Servidor da plataforma</div>
+                    <div className="flex gap-2 items-center">
+                      <code className="flex-1 break-all rounded-md bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-emerald-300">{urlComPorta(data.webhook_url)}</code>
+                      <CopyButton text={urlComPorta(data.webhook_url)} />
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    Na câmera, cole o endereço em <strong>Servidor da plataforma</strong>, ligue <strong>Ativar</strong> e clique em <strong>Aplicar</strong>. Marque <strong>Imagem original</strong>. Se montar o JSON, mantenha placa, número do dispositivo e imagem original.
+                  </p>
+                </>
               ) : (
                 <>
                   <p className="text-xs text-slate-500 -mt-1">
@@ -619,7 +636,7 @@ export default function IntegracaoPanel({ id }) {
                   </div>
                   <div>
                     <div className="text-sm font-semibold text-emerald-300">Câmera vinculada</div>
-                    <div className="text-sm text-emerald-200/80 font-mono">MAC {data.mac_travado}</div>
+                    <div className="text-sm text-emerald-200/80 font-mono break-all">{form.modeloCamera === MODELO_INTELBRAS ? 'Dispositivo' : 'MAC'} {data.mac_travado}</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-2 text-xs text-slate-400">
@@ -644,7 +661,7 @@ export default function IntegracaoPanel({ id }) {
                 </div>
                 <div>
                   <div className="text-sm font-semibold text-slate-200">Aguardando primeira captura</div>
-                  <div className="text-xs text-slate-500">O MAC da câmera será travado automaticamente assim que a primeira detecção chegar.</div>
+                  <div className="text-xs text-slate-500">O {form.modeloCamera === MODELO_INTELBRAS ? 'número do dispositivo' : 'MAC'} da câmera será travado automaticamente assim que a primeira detecção chegar.</div>
                 </div>
               </div>
             )}
