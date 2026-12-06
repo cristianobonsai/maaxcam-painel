@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { api, ApiError } from './lib/api'
 import { usePermissions } from './hooks/usePermissions'
 import { urlComPorta } from './lib/webhook'
+import { lerStatusEnvio } from './lib/statusEnvio'
 
 // Modelo que recebe o endereco inteiro num campo so e e vinculado pelo numero do dispositivo.
 const MODELO_INTELBRAS = 'intelbras_vip94180_lpr_ia_ft'
@@ -104,6 +105,7 @@ const STATUS_BADGE = {
   ok: { cls: 'bg-emerald-500/20 text-emerald-300', label: 'OK' },
   erro: { cls: 'bg-red-500/20 text-red-300', label: 'Erro' },
   pulado: { cls: 'bg-amber-500/20 text-amber-300', label: 'Pulado (fora do horário)' },
+  ignorado: { cls: 'bg-amber-500/20 text-amber-300', label: 'Ignorado' },
 }
 
 const STATUS_CAPTURA_BADGE = {
@@ -396,7 +398,8 @@ export default function IntegracaoPanel({ id }) {
   const sandboxOk = data.has_api_key_sandbox && (tipoExterno ? form.deviceIdQaExterno : data.device_id_sandbox)
   const producaoOk = data.has_api_key_producao && (tipoExterno ? form.deviceIdProducaoExterno : data.device_id_producao)
   const endpointHost = form.ambiente === 'producao' ? 'iot.carbigdata.com.br' : 'sandbox.carbigdata.com.br'
-  const badge = STATUS_BADGE[data.ultimo_envio_status] || null
+  const status = lerStatusEnvio(data.ultimo_envio_status)
+  const badge = status ? STATUS_BADGE[status.tipo] : null
 
   return (
     <div className="max-w-3xl space-y-5">
@@ -714,6 +717,7 @@ export default function IntegracaoPanel({ id }) {
             </span>
             {badge && <span className={`rounded-full px-3 py-1 text-xs font-medium ${badge.cls}`}>{badge.label}</span>}
           </div>
+          {status?.motivo && <p className="text-xs text-slate-400 break-words">{status.motivo}</p>}
         </Card>
 
         {!tipoExterno && <CapturasCarousel id={id} />}
