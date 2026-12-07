@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { api, ApiError } from './lib/api'
 import { usePermissions } from './hooks/usePermissions'
-import { urlComPorta } from './lib/webhook'
+import { modeloPorSalvar, urlComPorta } from './lib/webhook'
 import { lerStatusEnvio } from './lib/statusEnvio'
 
 // Modelo que recebe o endereco inteiro num campo so e e vinculado pelo numero do dispositivo.
@@ -424,7 +424,7 @@ export default function IntegracaoPanel({ id }) {
             />
             <p className="text-xs text-slate-500">
               {tipoExterno
-                ? 'A própria câmera envia a captura direto pra Carbigdata via webhook (não usa SFTP).'
+                ? 'A câmera envia a captura por webhook ao LiveByBit, que reenvia pra Carbigdata (não usa SFTP).'
                 : 'A câmera manda as capturas por SFTP; o LiveByBit reenvia pra Carbigdata.'}
             </p>
           </div>
@@ -528,6 +528,11 @@ export default function IntegracaoPanel({ id }) {
                 <option key={m.value} value={m.value}>{m.label}</option>
               ))}
             </select>
+            {canEdit && modeloPorSalvar(form.modeloCamera, data) && (
+              <p role="status" className="max-w-md rounded-md border border-amber-500/30 bg-amber-500/15 px-3 py-2 text-sm text-amber-300">
+                Clique em <strong>Salvar</strong>, no fim da tela, para ativar este modelo.
+              </p>
+            )}
           </Card>
         )}
 

@@ -47,7 +47,7 @@ export default {
     },
     {
       id: 'externo-webhook', titulo: 'Modo Externo: modelo e webhook', contexto: 'logado',
-      legenda: 'No modo Externo a própria câmera envia direto por webhook: escolha o modelo e copie os campos para o menu de eventos.',
+      legenda: 'No modo Externo a câmera envia por webhook: escolha o modelo, salve e copie os campos para o menu de eventos.',
       acao: async ({ page, loc }) => {
         await ROLAGEM(page).evaluate((el) => { el.scrollTop = 0 })
         await page.getByRole('button', { name: /^Externo/ }).click()

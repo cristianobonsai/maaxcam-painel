@@ -11,7 +11,7 @@ Para abrir, clique em **Gerenciar** na câmera e depois em **Integração**. Nas
 1. **Chave de ativação** (**1**): liga e desliga a integração desta câmera.
 2. **Tipo de reconhecimento** (**2**): como as fotos chegam à Carbigdata.
    - **Interno (LiveByBit):** a câmera manda as fotos por **SFTP** para o LiveByBit, e o LiveByBit reenvia para a Carbigdata.
-   - **Externo (Carbigdata):** a própria câmera envia direto para a Carbigdata, por **webhook**. Não usa SFTP.
+   - **Externo (Carbigdata):** a câmera envia a foto por **webhook** para o LiveByBit, e o LiveByBit reenvia para a Carbigdata. Não usa SFTP.
 3. **Credenciais** (**3**): escolha o ambiente, **Sandbox** (de testes) ou **Produção**, e preencha o **Device ID** e a **Chave de API** desse ambiente. Dois selos mostram se cada ambiente está configurado. A chave fica guardada e não aparece de novo: para trocá-la, digite a nova (o botão **Mostrar** revela o que você está digitando). Valide as fotos em **Sandbox** antes de passar para **Produção**; o cadastro de produção é feito separadamente na Carbigdata, depois da validação.
 
 No fim da tela, o botão **Salvar** grava tudo e mostra **Alterações salvas**. Ele só aparece para quem tem permissão de editar câmeras.
@@ -46,7 +46,7 @@ O modo Externo funciona com quatro modelos já homologados:
 
 Nas duas Hikvision, a configuração é feita no menu de eventos (webhook) da própria câmera:
 
-1. **Modelo de câmera homologado** (**1**): escolha o modelo da sua câmera. Só aparecem os modelos já validados.
+1. **Modelo de câmera homologado** (**1**): escolha o modelo da sua câmera. Só aparecem os modelos já validados. Depois de escolher, clique em **Salvar** no fim da tela. Enquanto você não salva, um aviso amarelo abaixo da lista lembra que o modelo ainda não está ativo (vale para os quatro modelos).
 2. **Webhook** (**2**): o painel mostra os campos com os **mesmos nomes** do menu da câmera: **Host IP Address/Domain Name**, **Host Port**, **Version** e **Host URL**. Copie cada um com o botão **Copiar** e cole no campo de mesmo nome. Os outros campos da câmera ficam assim: **Authentication Mode** = None, **Upload Binary Image** = habilitado e **Output Binary Image in BMP Format** = habilitado.
 
 O endereço do webhook só aparece depois que você salva com o modo Externo ativado.
