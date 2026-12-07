@@ -400,7 +400,7 @@ export default function IntegracaoPanel({ id }) {
   const tipoExterno = form.tipoReconhecimento === 'externo'
   const sandboxOk = data.has_api_key_sandbox && (tipoExterno ? form.deviceIdQaExterno : data.device_id_sandbox)
   const producaoOk = data.has_api_key_producao && (tipoExterno ? form.deviceIdProducaoExterno : data.device_id_producao)
-  const endpointHost = form.ambiente === 'producao' ? 'iot.carbigdata.com.br' : 'sandbox.carbigdata.com.br'
+  const endpointHost = form.ambiente === 'producao' ? 'iot.carbigdata.com.br' : 'evo-sandbox.carbigdata.com.br'
   const status = lerStatusEnvio(data.ultimo_envio_status)
   const badge = status ? STATUS_BADGE[status.tipo] : null
 
