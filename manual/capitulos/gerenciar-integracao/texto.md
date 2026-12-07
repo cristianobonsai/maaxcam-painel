@@ -16,7 +16,7 @@ Para abrir, clique em **Gerenciar** na câmera e depois em **Integração**. Nas
 
 No fim da tela, o botão **Salvar** grava tudo e mostra **Alterações salvas**. Ele só aparece para quem tem permissão de editar câmeras.
 
-**Fotos sem desenhos:** em qualquer tipo e modelo, desligue na câmera o que desenha por cima da foto, como linhas de regra, quadros e trajetórias. A Carbigdata pede as fotos sem essas marcações.
+**Fotos sem desenhos:** em qualquer tipo e modelo, desligue na câmera o que desenha por cima da foto, como linhas de regra, quadros, trajetórias e a faixa preta com informações no topo. A Carbigdata pede as fotos sem essas marcações.
 
 ## 2. Modo Interno: conexão SFTP
 
@@ -63,6 +63,7 @@ Na Intelbras VIP 94180 os campos são diferentes dos explicados acima:
 4. No envio de imagens da câmera, marque **Imagem original**. Não é preciso montar o conteúdo enviado (JSON); se você montar, siga o aviso que aparece abaixo do endereço no painel.
 5. Confira na câmera o **fuso horário de Brasília** e deixe o ajuste automático de hora (**NTP**) ligado. Com a hora errada, a Carbigdata pode recusar o envio.
 6. Se a câmera tiver a opção **Exibir regras e trajetórias** (em **Informações do Snapshot**), deixe desligada e clique em **Aplicar**.
+7. Se a câmera tiver a área **Opção OSD**, esvazie o quadro (botão **Limpar**) e salve.
 
 Só vão para a Carbigdata as leituras completas, com 7 letras e números, em que a câmera marca na foto onde leu. As demais aparecem no **Status** como **Ignorado**.
 
@@ -77,6 +78,7 @@ Só vão para a Carbigdata as leituras completas, com 7 letras e números, em qu
 5. Clique em **Aplicar**. Sem isso a câmera não grava a configuração.
 6. Confira o **fuso horário de Brasília** e o ajuste automático de hora (**NTP**).
 7. Na aba **Informações do Snapshot**, deixe **Exibir regras e trajetórias** desligado e clique em **Aplicar**. Ligado, as linhas e os quadros saem desenhados na foto enviada.
+8. Em **Opção OSD**, clique em **Limpar** para deixar o quadro vazio e salve. Isso tira a faixa preta com informações no topo da foto.
 
 Como na outra Intelbras, só vão para a Carbigdata as leituras completas, com 7 letras e números, e com a posição na foto. As demais aparecem no **Status** como **Ignorado**.
 
