@@ -1,6 +1,14 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { api, ApiError } from './lib/api'
 import { usePermissions } from './hooks/usePermissions'
+import { urlComPorta } from './lib/webhook'
+import { lerStatusEnvio } from './lib/statusEnvio'
+
+// Modelo que recebe o endereco inteiro num campo so e e vinculado pelo numero do dispositivo.
+const MODELO_INTELBRAS = 'intelbras_vip94180_lpr_ia_ft'
+const MODELO_INTELBRAS_5460 = 'intelbras_vip5460_lpr_ia'
+// Nas Intelbras o vinculo de seguranca e pelo numero do dispositivo, nao pelo MAC
+const vinculaPorDispositivo = (modelo) => modelo === MODELO_INTELBRAS || modelo === MODELO_INTELBRAS_5460
 
 const msg = (e) => (e instanceof ApiError ? e.message : 'Erro inesperado.')
 
@@ -100,6 +108,7 @@ const STATUS_BADGE = {
   ok: { cls: 'bg-emerald-500/20 text-emerald-300', label: 'OK' },
   erro: { cls: 'bg-red-500/20 text-red-300', label: 'Erro' },
   pulado: { cls: 'bg-amber-500/20 text-amber-300', label: 'Pulado (fora do horário)' },
+  ignorado: { cls: 'bg-amber-500/20 text-amber-300', label: 'Ignorado' },
 }
 
 const STATUS_CAPTURA_BADGE = {
@@ -391,8 +400,9 @@ export default function IntegracaoPanel({ id }) {
   const tipoExterno = form.tipoReconhecimento === 'externo'
   const sandboxOk = data.has_api_key_sandbox && (tipoExterno ? form.deviceIdQaExterno : data.device_id_sandbox)
   const producaoOk = data.has_api_key_producao && (tipoExterno ? form.deviceIdProducaoExterno : data.device_id_producao)
-  const endpointHost = form.ambiente === 'producao' ? 'iot.carbigdata.com.br' : 'sandbox.carbigdata.com.br'
-  const badge = STATUS_BADGE[data.ultimo_envio_status] || null
+  const endpointHost = form.ambiente === 'producao' ? 'iot.carbigdata.com.br' : 'evo-sandbox.carbigdata.com.br'
+  const status = lerStatusEnvio(data.ultimo_envio_status)
+  const badge = status ? STATUS_BADGE[status.tipo] : null
 
   return (
     <div className="max-w-3xl space-y-5">
@@ -527,6 +537,38 @@ export default function IntegracaoPanel({ id }) {
             <Card title="Webhook" icon={ICONS.link}>
               {!data.webhook_url || !webhook ? (
                 <p className="text-sm text-slate-400">A URL do webhook é gerada automaticamente na primeira vez que você salvar com o modo Externo ativado.</p>
+              ) : form.modeloCamera === MODELO_INTELBRAS_5460 ? (
+                <>
+                  {[
+                    ['Servidor da plataforma', `${webhook.version.toLowerCase()}://${webhook.host}:${webhook.port}`],
+                    ['Caminho dos dados', webhook.path],
+                    ['Caminho Heartbeat', webhook.path],
+                  ].map(([rotulo, valor]) => (
+                    <div key={rotulo} className="space-y-1">
+                      <div className="text-xs uppercase tracking-wide text-slate-400">{rotulo}</div>
+                      <div className="flex gap-2 items-center">
+                        <code className="flex-1 break-all rounded-md bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-emerald-300">{valor}</code>
+                        <CopyButton text={valor} />
+                      </div>
+                    </div>
+                  ))}
+                  <p className="text-xs text-slate-500">
+                    Na câmera, abra <strong>Notificação PUSH</strong>, ligue <strong>Ativar</strong> e deixe <strong>Autenticação</strong> desligada. Em Tipo de dados marque só <strong>Info ANPR</strong>, deixe as Informações marcadas e, na Imagem, só <strong>Imagem original</strong>. Clique em <strong>Aplicar</strong>.
+                  </p>
+                </>
+              ) : form.modeloCamera === MODELO_INTELBRAS ? (
+                <>
+                  <div className="space-y-1">
+                    <div className="text-xs uppercase tracking-wide text-slate-400">Servidor da plataforma</div>
+                    <div className="flex gap-2 items-center">
+                      <code className="flex-1 break-all rounded-md bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-emerald-300">{urlComPorta(data.webhook_url)}</code>
+                      <CopyButton text={urlComPorta(data.webhook_url)} />
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    Na câmera, cole o endereço em <strong>Servidor da plataforma</strong>, ligue <strong>Ativar</strong> e clique em <strong>Aplicar</strong>. Marque <strong>Imagem original</strong>. Se montar o JSON, mantenha placa, número do dispositivo e imagem original.
+                  </p>
+                </>
               ) : (
                 <>
                   <p className="text-xs text-slate-500 -mt-1">
@@ -619,7 +661,7 @@ export default function IntegracaoPanel({ id }) {
                   </div>
                   <div>
                     <div className="text-sm font-semibold text-emerald-300">Câmera vinculada</div>
-                    <div className="text-sm text-emerald-200/80 font-mono">MAC {data.mac_travado}</div>
+                    <div className="text-sm text-emerald-200/80 font-mono break-all">{vinculaPorDispositivo(form.modeloCamera) ? 'Dispositivo' : 'MAC'} {data.mac_travado}</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-2 text-xs text-slate-400">
@@ -644,7 +686,7 @@ export default function IntegracaoPanel({ id }) {
                 </div>
                 <div>
                   <div className="text-sm font-semibold text-slate-200">Aguardando primeira captura</div>
-                  <div className="text-xs text-slate-500">O MAC da câmera será travado automaticamente assim que a primeira detecção chegar.</div>
+                  <div className="text-xs text-slate-500">O {vinculaPorDispositivo(form.modeloCamera) ? 'número do dispositivo' : 'MAC'} da câmera será travado automaticamente assim que a primeira detecção chegar.</div>
                 </div>
               </div>
             )}
@@ -697,6 +739,7 @@ export default function IntegracaoPanel({ id }) {
             </span>
             {badge && <span className={`rounded-full px-3 py-1 text-xs font-medium ${badge.cls}`}>{badge.label}</span>}
           </div>
+          {status?.motivo && <p className="text-xs text-slate-400 break-words">{status.motivo}</p>}
         </Card>
 
         {!tipoExterno && <CapturasCarousel id={id} />}

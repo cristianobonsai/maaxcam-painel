@@ -104,6 +104,8 @@ export function svgCartao(camera, tipo, items) {
 const MODELOS = [
   { value: 'hikvision_ids_tcm403bi', label: 'Hikvision iDS-TCM403-BI' },
   { value: 'hikvision_ids_2cd7a26g0_p_izhs', label: 'Hikvision iDS-2CD7A26G0/P-IZHS' },
+  { value: 'intelbras_vip94180_lpr_ia_ft', label: 'Intelbras VIP 94180 LPR IA FT' },
+  { value: 'intelbras_vip5460_lpr_ia', label: 'Intelbras VIP 5460 LPR IA' },
 ]
 
 function integracaoPadrao(c) {

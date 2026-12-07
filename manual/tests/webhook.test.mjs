@@ -1,0 +1,18 @@
+// Endereco que a camera Intelbras recebe em "Servidor da plataforma": com a porta sempre escrita.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { urlComPorta } from '../../src/lib/webhook.js'
+
+test('porta 80 aparece mesmo sendo a padrao', () => {
+  assert.equal(urlComPorta('http://api.livebybit.com/api/x/MAA1/tk'), 'http://api.livebybit.com:80/api/x/MAA1/tk')
+})
+
+test('porta informada e https', () => {
+  assert.equal(urlComPorta('http://1.2.3.4:8080/a'), 'http://1.2.3.4:8080/a')
+  assert.equal(urlComPorta('https://api.livebybit.com/a'), 'https://api.livebybit.com:443/a')
+})
+
+test('endereco invalido ou ausente vira texto vazio', () => {
+  assert.equal(urlComPorta('nada'), '')
+  assert.equal(urlComPorta(null), '')
+})
