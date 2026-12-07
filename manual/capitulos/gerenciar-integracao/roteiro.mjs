@@ -1,4 +1,4 @@
-// roteiro.mjs - capitulo "Gerenciar: Integração" (6 passos): a integracao com a Carbigdata, nos modos Interno e Externo.
+// roteiro.mjs - capitulo "Gerenciar: Integração" (7 passos): a integracao com a Carbigdata, nos modos Interno e Externo.
 // Camera "Entrada". Codigos, senhas, IPs e enderecos sao inventados. O nome do parceiro pode aparecer aqui porque a aba se chama assim.
 
 const CARD = (titulo) => `section:has(h2:has-text("${titulo}"))`
@@ -66,6 +66,20 @@ export default {
       acao: async ({ page }) => {
         await page.locator(`${CARD('Modelo de câmera homologado')} select`).selectOption('intelbras_vip94180_lpr_ia_ft')
         await page.getByText('Servidor da plataforma').first().waitFor()
+        await page.locator(CARD('Webhook')).scrollIntoViewIfNeeded()
+        await ROLAGEM(page).evaluate((el) => el.scrollBy(0, 110))
+      },
+      destacar: [
+        { por: 'css', nome: CARD('Modelo de câmera homologado'), numero: 'esquerda' },
+        { por: 'css', nome: CARD('Webhook'), numero: 'esquerda' },
+      ],
+    },
+    {
+      id: 'externo-5460', titulo: 'Modo Externo: câmera Intelbras VIP 5460', contexto: 'logado',
+      legenda: 'Na Intelbras VIP 5460 são três campos, com os mesmos nomes da tela Notificação PUSH da câmera.',
+      acao: async ({ page }) => {
+        await page.locator(`${CARD('Modelo de câmera homologado')} select`).selectOption('intelbras_vip5460_lpr_ia')
+        await page.getByText('Caminho Heartbeat').first().waitFor()
         await page.locator(CARD('Webhook')).scrollIntoViewIfNeeded()
         await ROLAGEM(page).evaluate((el) => el.scrollBy(0, 110))
       },

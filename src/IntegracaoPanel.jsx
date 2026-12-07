@@ -6,6 +6,9 @@ import { lerStatusEnvio } from './lib/statusEnvio'
 
 // Modelo que recebe o endereco inteiro num campo so e e vinculado pelo numero do dispositivo.
 const MODELO_INTELBRAS = 'intelbras_vip94180_lpr_ia_ft'
+const MODELO_INTELBRAS_5460 = 'intelbras_vip5460_lpr_ia'
+// Nas Intelbras o vinculo de seguranca e pelo numero do dispositivo, nao pelo MAC
+const vinculaPorDispositivo = (modelo) => modelo === MODELO_INTELBRAS || modelo === MODELO_INTELBRAS_5460
 
 const msg = (e) => (e instanceof ApiError ? e.message : 'Erro inesperado.')
 
@@ -534,6 +537,25 @@ export default function IntegracaoPanel({ id }) {
             <Card title="Webhook" icon={ICONS.link}>
               {!data.webhook_url || !webhook ? (
                 <p className="text-sm text-slate-400">A URL do webhook é gerada automaticamente na primeira vez que você salvar com o modo Externo ativado.</p>
+              ) : form.modeloCamera === MODELO_INTELBRAS_5460 ? (
+                <>
+                  {[
+                    ['Servidor da plataforma', `${webhook.version.toLowerCase()}://${webhook.host}:${webhook.port}`],
+                    ['Caminho dos dados', webhook.path],
+                    ['Caminho Heartbeat', webhook.path],
+                  ].map(([rotulo, valor]) => (
+                    <div key={rotulo} className="space-y-1">
+                      <div className="text-xs uppercase tracking-wide text-slate-400">{rotulo}</div>
+                      <div className="flex gap-2 items-center">
+                        <code className="flex-1 break-all rounded-md bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-emerald-300">{valor}</code>
+                        <CopyButton text={valor} />
+                      </div>
+                    </div>
+                  ))}
+                  <p className="text-xs text-slate-500">
+                    Na câmera, abra <strong>Notificação PUSH</strong>, ligue <strong>Ativar</strong> e deixe <strong>Autenticação</strong> desligada. Em Tipo de dados marque só <strong>Info ANPR</strong>, deixe as Informações marcadas e, na Imagem, só <strong>Imagem original</strong>. Clique em <strong>Aplicar</strong>.
+                  </p>
+                </>
               ) : form.modeloCamera === MODELO_INTELBRAS ? (
                 <>
                   <div className="space-y-1">
@@ -639,7 +661,7 @@ export default function IntegracaoPanel({ id }) {
                   </div>
                   <div>
                     <div className="text-sm font-semibold text-emerald-300">Câmera vinculada</div>
-                    <div className="text-sm text-emerald-200/80 font-mono break-all">{form.modeloCamera === MODELO_INTELBRAS ? 'Dispositivo' : 'MAC'} {data.mac_travado}</div>
+                    <div className="text-sm text-emerald-200/80 font-mono break-all">{vinculaPorDispositivo(form.modeloCamera) ? 'Dispositivo' : 'MAC'} {data.mac_travado}</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-2 text-xs text-slate-400">
@@ -664,7 +686,7 @@ export default function IntegracaoPanel({ id }) {
                 </div>
                 <div>
                   <div className="text-sm font-semibold text-slate-200">Aguardando primeira captura</div>
-                  <div className="text-xs text-slate-500">O {form.modeloCamera === MODELO_INTELBRAS ? 'número do dispositivo' : 'MAC'} da câmera será travado automaticamente assim que a primeira detecção chegar.</div>
+                  <div className="text-xs text-slate-500">O {vinculaPorDispositivo(form.modeloCamera) ? 'número do dispositivo' : 'MAC'} da câmera será travado automaticamente assim que a primeira detecção chegar.</div>
                 </div>
               </div>
             )}

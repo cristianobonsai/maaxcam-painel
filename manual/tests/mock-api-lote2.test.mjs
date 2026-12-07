@@ -127,6 +127,7 @@ test('integracao: GET /carbigdata devolve a configuracao ficticia completa; PUT 
   assert.ok(d.sftp_usuario && d.sftp_senha && d.sftp_host && d.sftp_port)
   assert.match(d.webhook_url, /^http:\/\/api\.livebybit\.com\/api\/carbigdata\/webhook-externo\//)
   assert.ok(d.modelos_homologados.some((x) => x.value === 'intelbras_vip94180_lpr_ia_ft'))
+  assert.ok(d.modelos_homologados.some((x) => x.value === 'intelbras_vip5460_lpr_ia'))
   assert.equal(d.horario_modo, 'comercial')
   assert.ok(d.mac_travado)
   assert.equal('api_key' in d, false)
@@ -141,7 +142,7 @@ test('integracao: GET /carbigdata devolve a configuracao ficticia completa; PUT 
   assert.deepEqual(cap, { total: 0, items: [] })
   assert.equal(m.responder('GET', '/api/cameras/NAOEXISTE/carbigdata').status, 404)
   // o endereco do webhook tem o caminho real "/api/carbigdata/..." (como no painel de verdade); o resto segue proibido
-  // o nome comercial do modelo (como aparece na lista do painel) e a unica excecao
-  const semNomeDoModelo = JSON.stringify(d).replace('Intelbras VIP 94180 LPR IA FT', 'modelo')
+  // o nome comercial dos modelos (como aparece na lista do painel) e a unica excecao
+  const semNomeDoModelo = JSON.stringify(d).replace('Intelbras VIP 94180 LPR IA FT', 'modelo').replace('Intelbras VIP 5460 LPR IA', 'modelo')
   assert.deepEqual(varrerTexto(semNomeDoModelo, { permitir: ['carbigdata'] }), [])
 })

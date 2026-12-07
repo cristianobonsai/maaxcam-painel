@@ -35,11 +35,12 @@ Logo abaixo, o quadro **Capturas recebidas** lista as fotos mais recentes, com f
 
 ![Modelo Hikvision e campos do webhook](img:gerenciar-integracao-04-externo-webhook)
 
-O modo Externo funciona com três modelos já homologados:
+O modo Externo funciona com quatro modelos já homologados:
 
 - **Hikvision iDS-TCM403-BI** (explicado nesta seção);
 - **Hikvision iDS-2CD7A26G0/P-IZHS** (explicado nesta seção);
-- **Intelbras VIP 94180** (explicado na seção 5).
+- **Intelbras VIP 94180** (explicado na seção 5);
+- **Intelbras VIP 5460** (explicado na seção 6).
 
 Nas duas Hikvision, a configuração é feita no menu de eventos (webhook) da própria câmera:
 
@@ -52,7 +53,7 @@ O endereço do webhook só aparece depois que você salva com o modo Externo ati
 
 ![Endereço único para a câmera Intelbras](img:gerenciar-integracao-05-externo-intelbras)
 
-Na Intelbras os campos são diferentes dos explicados acima:
+Na Intelbras VIP 94180 os campos são diferentes dos explicados acima:
 
 1. Em **Modelo de câmera homologado** (**1**), escolha a **Intelbras VIP 94180** e clique em **Salvar**.
 2. No quadro **Webhook** (**2**), copie o endereço de **Servidor da plataforma**.
@@ -62,12 +63,25 @@ Na Intelbras os campos são diferentes dos explicados acima:
 
 Só vão para a Carbigdata as leituras completas, com 7 letras e números, em que a câmera marca na foto onde leu. As demais aparecem no **Status** como **Ignorado**.
 
-## 6. Vínculo de segurança
+## 6. Modo Externo: câmera Intelbras VIP 5460
 
-![Câmera vinculada e botão de reset](img:gerenciar-integracao-06-externo-vinculo)
+![Três campos para a câmera Intelbras VIP 5460](img:gerenciar-integracao-06-externo-5460)
+
+1. Em **Modelo de câmera homologado** (**1**), escolha a **Intelbras VIP 5460** e clique em **Salvar**.
+2. Na câmera, abra a tela **Notificação PUSH**, ligue **Ativar** e deixe **Autenticação** desligada.
+3. No quadro **Webhook** (**2**), copie cada campo e cole no campo de mesmo nome da câmera: **Servidor da plataforma**, **Caminho dos dados** e **Caminho Heartbeat**. Os dois caminhos são iguais.
+4. Em **Tipo de dados**, marque só **Info ANPR** e deixe as **Informações** marcadas. Na **Imagem**, marque só **Imagem original**.
+5. Clique em **Aplicar**. Sem isso a câmera não grava a configuração.
+6. Confira o **fuso horário de Brasília** e o ajuste automático de hora (**NTP**).
+
+Como na outra Intelbras, só vão para a Carbigdata as leituras completas, com 7 letras e números, e com a posição na foto. As demais aparecem no **Status** como **Ignorado**.
+
+## 7. Vínculo de segurança
+
+![Câmera vinculada e botão de reset](img:gerenciar-integracao-07-externo-vinculo)
 
 No modo Externo, o **Vínculo de segurança** (**1**) prende a chave à câmera física que a usar primeiro, para que o mesmo cadastro não seja reaproveitado em outro endereço:
 
-- Enquanto nenhuma foto chegou, aparece **Aguardando primeira captura**. O endereço de rede (MAC) da câmera é travado automaticamente na primeira detecção. Na Intelbras, o que fica travado é o **Nº do Dispositivo** configurado na câmera, e o painel mostra **Dispositivo** no lugar de MAC.
+- Enquanto nenhuma foto chegou, aparece **Aguardando primeira captura**. O endereço de rede (MAC) da câmera é travado automaticamente na primeira detecção. Nas Intelbras, o que fica travado é o número do dispositivo configurado na câmera (**Nº do Dispositivo** ou **Dispositivo ID**), e o painel mostra **Dispositivo** no lugar de MAC.
 - Depois, aparece **Câmera vinculada**, com o MAC (ou o Dispositivo) e o **endereço cadastrado** (o da aba **Localização**).
 - Se você precisar **trocar o equipamento** (defeito, queima, manutenção), use **Resetar vínculo da câmera**. O painel mostra o endereço cadastrado e avisa que a nova câmera precisa ser instalada **exatamente nesse mesmo endereço**, senão as fotos serão enviadas para o lugar errado dentro da Carbigdata. Para confirmar, marque a caixa **Confirmo que a câmera será instalada neste mesmo endereço** e clique em **Confirmar reset**.
