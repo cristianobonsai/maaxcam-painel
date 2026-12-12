@@ -4,6 +4,8 @@ A aba **Integração** liga a câmera à **Carbigdata**: a cada evento de detec�
 
 Para abrir, clique em **Gerenciar** na câmera e depois em **Integração**. Nas imagens, os números vermelhos indicam onde você deve olhar ou clicar.
 
+Quem usa esta aba: o **dono da conta** e os convidados com a permissão **Editar câmeras**, nas câmeras liberadas para eles (veja **Usuários: Convidados**). Para os outros convidados, a aba só mostra um aviso de falta de permissão.
+
 ## 1. Ativar e escolher o tipo
 
 ![Chave de ativação, tipo de reconhecimento e credenciais](img:gerenciar-integracao-01-ativar)

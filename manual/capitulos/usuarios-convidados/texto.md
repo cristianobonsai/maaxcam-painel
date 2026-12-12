@@ -36,6 +36,8 @@ Cada convidado ativo tem um cartão com caixas de seleção. Marque o que a pess
 - **Cadastrar câmeras**, **Editar câmeras**, **Trocar plano**, **Criar grupos** e **Editar notificação** (**1**);
 - em **Relatórios** (**2**): **Ver acessos**, **Ver quedas** e **Ver disponibilidade**.
 
+**Editar câmeras** também libera a aba **Integração** das câmeras que o convidado enxerga: ele pode ligar ou desligar o envio, trocar o Device ID e a chave de API, ver os dados de SFTP e do webhook, ver as fotos enviadas e resetar o vínculo do equipamento. **Cadastrar câmeras** inclui Editar. Marque só para quem for de confiança.
+
 Depois de marcar, clique em **Salvar permissões** (**3**). Aparece "✓ Salvo". Se você não salvar, nada muda. Você pode voltar aqui e alterar as permissões quando quiser.
 
 Para tirar a pessoa da sua conta, clique em **Remover** (**4**).
