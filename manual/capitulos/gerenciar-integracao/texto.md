@@ -10,7 +10,7 @@ Quem usa esta aba: o **dono da conta** e os convidados com a permissão **Editar
 
 ![Chave de ativação, tipo de reconhecimento e credenciais](img:gerenciar-integracao-01-ativar)
 
-1. **Chave de ativação** (**1**): liga e desliga a integração desta câmera.
+1. **Chave de ativação** (**1**): liga e desliga a integração desta câmera. A integração exige o plano **Pro** ou **Premium**: ao salvar com a chave ligada, uma câmera do plano **Básico** passa para o **Pro**, e a tela avisa antes. Desligar a integração não volta o plano sozinho: para voltar ao Básico, desligue, salve e troque o plano em **Câmeras**. Convidados precisam também da permissão **Trocar plano** para ativar em uma câmera Básico.
 2. **Tipo de reconhecimento** (**2**): como as fotos chegam à Carbigdata.
    - **Interno (LiveByBit):** a câmera manda as fotos por **SFTP** para o LiveByBit, e o LiveByBit reenvia para a Carbigdata.
    - **Externo (Carbigdata):** a câmera envia a foto por **webhook** para o LiveByBit, e o LiveByBit reenvia para a Carbigdata. Não usa SFTP.
