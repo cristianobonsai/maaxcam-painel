@@ -1,14 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { api, ApiError } from './lib/api'
 import { usePermissions } from './hooks/usePermissions'
-import { modeloPorSalvar, urlComPorta } from './lib/webhook'
+import { dispositivoIdValido, modeloPorSalvar, urlComPorta } from './lib/webhook'
 import { lerStatusEnvio } from './lib/statusEnvio'
 
 // Modelo que recebe o endereco inteiro num campo so e e vinculado pelo numero do dispositivo.
 const MODELO_INTELBRAS = 'intelbras_vip94180_lpr_ia_ft'
 const MODELO_INTELBRAS_5460 = 'intelbras_vip5460_lpr_ia'
-// Nas Intelbras o vinculo de seguranca e pelo numero do dispositivo, nao pelo MAC
-const vinculaPorDispositivo = (modelo) => modelo === MODELO_INTELBRAS || modelo === MODELO_INTELBRAS_5460
+// Dahua ITC431: envia sempre para um caminho fixo, entao o cliente cola aqui o Dispositivo ID da camera
+const MODELO_DAHUA = 'dahua_itc431_rw1f_irl8'
+// Nas Intelbras e na Dahua o vinculo de seguranca e pelo numero do dispositivo, nao pelo MAC
+const vinculaPorDispositivo = (modelo) => modelo === MODELO_INTELBRAS || modelo === MODELO_INTELBRAS_5460 || modelo === MODELO_DAHUA
 
 const msg = (e) => (e instanceof ApiError ? e.message : 'Erro inesperado.')
 
@@ -332,6 +334,8 @@ export default function IntegracaoPanel({ id }) {
         ambiente: d.ambiente,
         tipoReconhecimento: d.tipo_reconhecimento || 'interno',
         modeloCamera: d.modelo_camera || '',
+        // Na Dahua o ID colado fica gravado no campo do vinculo (mac_travado)
+        dispositivoId: d.modelo_camera === MODELO_DAHUA ? (d.mac_travado || '') : '',
         deviceIdSandbox: d.device_id_sandbox || '',
         apiKeySandbox: '',
         deviceIdProducao: d.device_id_producao || '',
@@ -362,7 +366,13 @@ export default function IntegracaoPanel({ id }) {
   }, [data?.lat, data?.lng])
 
   async function salvar() {
-    setSaving(true); setSaveError(''); setSaveOk(false)
+    setSaveError(''); setSaveOk(false)
+    const dahua = form.tipoReconhecimento === 'externo' && form.modeloCamera === MODELO_DAHUA
+    if (dahua && form.enabled && !dispositivoIdValido(form.dispositivoId)) {
+      setSaveError('Cole o Dispositivo ID da câmera (mínimo de 16 caracteres) para ativar este modelo.')
+      return
+    }
+    setSaving(true)
     try {
       const body = {
         enabled: form.enabled,
@@ -375,6 +385,7 @@ export default function IntegracaoPanel({ id }) {
         device_id_producao_externo: form.deviceIdProducaoExterno.trim(),
         horario_modo: form.horarioModo,
       }
+      if (dahua && form.dispositivoId.trim()) body.dispositivo_id = form.dispositivoId.trim()
       if (form.apiKeySandbox.trim()) body.api_key_sandbox = form.apiKeySandbox.trim()
       if (form.apiKeyProducao.trim()) body.api_key_producao = form.apiKeyProducao.trim()
       if (form.horarioModo === 'manual') {
@@ -536,12 +547,54 @@ export default function IntegracaoPanel({ id }) {
           </Card>
         )}
 
+        {tipoExterno && form.modeloCamera === MODELO_DAHUA && (
+          <Card title="Dispositivo ID da câmera" icon={ICONS.lock}>
+            <p className="text-xs text-slate-500 -mt-1">
+              Esta câmera envia sempre para o mesmo endereço, então é o <strong>Dispositivo ID</strong> dela que diz ao servidor de quem é cada captura.
+              Copie o ID da tela da câmera (campo ao lado de <strong>Servid plataf</strong>) e cole aqui. Não compartilhe esse código.
+            </p>
+            <input type="text" value={form.dispositivoId} disabled={!canEdit} spellCheck={false}
+              onChange={e => setForm(f => ({ ...f, dispositivoId: e.target.value }))}
+              placeholder="Ex.: b43f65da-bfed-2e5d-df21-1980451cbfed"
+              className="w-full max-w-xl rounded-md bg-slate-900 border border-slate-700 px-3 py-2 font-mono text-sm text-white focus:border-blue-500 focus:outline-none" />
+            {form.dispositivoId.trim() && !dispositivoIdValido(form.dispositivoId) && (
+              <p className="text-xs text-amber-300">O Dispositivo ID precisa ter pelo menos 16 caracteres. Se o da câmera for curto, troque na câmera por um código longo.</p>
+            )}
+            {canEdit && modeloPorSalvar(form.modeloCamera, data) && (
+              <p className="text-xs text-slate-500">Depois de colar, clique em <strong>Salvar</strong> no fim da tela.</p>
+            )}
+          </Card>
+        )}
+
         {tipoExterno && (() => {
           const webhook = data.webhook_url ? parseWebhookUrl(data.webhook_url) : null
           return (
             <Card title="Webhook" icon={ICONS.link}>
               {!data.webhook_url || !webhook ? (
                 <p className="text-sm text-slate-400">A URL do webhook é gerada automaticamente na primeira vez que você salvar com o modo Externo ativado.</p>
+              ) : form.modeloCamera === MODELO_DAHUA ? (
+                <>
+                  {(() => {
+                    const servidor = `${webhook.version.toLowerCase()}://${webhook.host}:${webhook.port}`
+                    return (
+                      <div className="space-y-1">
+                        <div className="text-xs uppercase tracking-wide text-slate-400">Servid plataf</div>
+                        <div className="flex gap-2 items-center">
+                          <code className="flex-1 break-all rounded-md bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-emerald-300">{servidor}</code>
+                          <CopyButton text={servidor} />
+                        </div>
+                      </div>
+                    )
+                  })()}
+                  <ul className="list-disc pl-5 space-y-1 text-xs text-slate-500">
+                    <li>No menu de envio de eventos da câmera (a tela com <strong>Servid plataf</strong> e <strong>Dispositivo ID</strong>), cole o endereço acima e deixe <strong>Autenticação</strong> desligada.</li>
+                    <li>Em <strong>Função</strong>, marque <strong>ANPR</strong>. Em <strong>Carregar info</strong>, marque <strong>Nº da placa</strong> e <strong>Tempo da cópia inst.</strong></li>
+                    <li>Em <strong>Config imagem</strong>, deixe só <strong>Imagem original</strong> e <strong>Dados e Imagens</strong>.</li>
+                    <li>Ligue <strong>Ativar</strong> e clique em <strong>Aplicar</strong>.</li>
+                    <li>Ajuste o <strong>fuso horário da câmera para Brasília (GMT-3)</strong>: com o relógio em UTC a hora da captura chega 3 horas à frente.</li>
+                    <li>Desligue o <strong>texto sobre a foto</strong> (data, local e outros textos escritos na imagem): a foto precisa ir limpa.</li>
+                  </ul>
+                </>
               ) : form.modeloCamera === MODELO_INTELBRAS_5460 ? (
                 <>
                   {[
@@ -652,7 +705,26 @@ export default function IntegracaoPanel({ id }) {
           </Card>
         )}
 
-        {tipoExterno && (
+        {tipoExterno && form.modeloCamera === MODELO_DAHUA && (
+          <Card title="Vínculo de segurança" icon={ICONS.lock}>
+            {data.modelo_camera === MODELO_DAHUA && data.mac_travado ? (
+              <div className="flex items-center gap-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-3">
+                <div className="h-8 w-8 shrink-0 rounded-lg bg-emerald-600 flex items-center justify-center">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5"><path d="M20 6 9 17l-5-5" /></svg>
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-emerald-300">Câmera identificada</div>
+                  <div className="text-sm text-emerald-200/80 font-mono break-all">Dispositivo {data.mac_travado}</div>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-slate-400">Informe o Dispositivo ID da câmera acima e clique em Salvar.</p>
+            )}
+            <p className="text-xs text-slate-500">Para trocar a câmera, altere o Dispositivo ID acima e salve.</p>
+          </Card>
+        )}
+
+        {tipoExterno && form.modeloCamera !== MODELO_DAHUA && (
           <Card title="Vínculo de segurança" icon={ICONS.lock}>
             <p className="text-xs text-slate-500 -mt-1">
               Trava esta chave à câmera física que a utilizar primeiro, evitando que o mesmo cadastro seja reaproveitado em outro endereço.

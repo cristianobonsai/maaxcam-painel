@@ -1,7 +1,7 @@
 // Endereco que a camera Intelbras recebe em "Servidor da plataforma": com a porta sempre escrita.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { modeloPorSalvar, urlComPorta } from '../../src/lib/webhook.js'
+import { dispositivoIdValido, modeloPorSalvar, urlComPorta } from '../../src/lib/webhook.js'
 
 test('avisa para salvar quando o modelo escolhido ainda nao e o gravado', () => {
   const salvo = { tipo_reconhecimento: 'externo', modelo_camera: 'hikvision_ids_tcm403bi' }
@@ -27,4 +27,17 @@ test('porta informada e https', () => {
 test('endereco invalido ou ausente vira texto vazio', () => {
   assert.equal(urlComPorta('nada'), '')
   assert.equal(urlComPorta(null), '')
+})
+
+// Dahua ITC431: o Dispositivo ID colado no painel e o que liga o evento a esta camera (minimo 16 caracteres).
+test('dispositivo ID curto ou vazio nao vale', () => {
+  for (const texto of ['', '   ', 'abc', 'A'.repeat(15), `  ${'A'.repeat(15)}  `, null, undefined]) {
+    assert.equal(dispositivoIdValido(texto), false, String(texto))
+  }
+})
+
+test('dispositivo ID de 16 caracteres ou mais vale, com ou sem espacos nas pontas', () => {
+  assert.equal(dispositivoIdValido('A'.repeat(16)), true)
+  assert.equal(dispositivoIdValido('b43f65da-bfed-2e5d-df21-1980451cbfed'), true)
+  assert.equal(dispositivoIdValido(`  ${'A'.repeat(16)} `), true)
 })
