@@ -39,16 +39,17 @@ Logo abaixo, o quadro **Capturas recebidas** lista as fotos mais recentes, com f
 
 ![Modelo Hikvision e campos do webhook](img:gerenciar-integracao-04-externo-webhook)
 
-O modo Externo funciona com quatro modelos já homologados:
+O modo Externo funciona com cinco modelos já homologados:
 
 - **Hikvision iDS-TCM403-BI** (explicado nesta seção);
 - **Hikvision iDS-2CD7A26G0/P-IZHS** (explicado nesta seção);
 - **Intelbras VIP 94180** (explicado na seção 5);
-- **Intelbras VIP 5460** (explicado na seção 6).
+- **Intelbras VIP 5460** (explicado na seção 6);
+- **Dahua ITC431-RW1F-IRL8** (explicado na seção 7).
 
 Nas duas Hikvision, a configuração é feita no menu de eventos (webhook) da própria câmera:
 
-1. **Modelo de câmera homologado** (**1**): escolha o modelo da sua câmera. Só aparecem os modelos já validados. Depois de escolher, clique em **Salvar** no fim da tela. Enquanto você não salva, um aviso amarelo abaixo da lista lembra que o modelo ainda não está ativo (vale para os quatro modelos).
+1. **Modelo de câmera homologado** (**1**): escolha o modelo da sua câmera. Só aparecem os modelos já validados. Depois de escolher, clique em **Salvar** no fim da tela. Enquanto você não salva, um aviso amarelo abaixo da lista lembra que o modelo ainda não está ativo (vale para os cinco modelos).
 2. **Webhook** (**2**): o painel mostra os campos com os **mesmos nomes** do menu da câmera: **Host IP Address/Domain Name**, **Host Port**, **Version** e **Host URL**. Copie cada um com o botão **Copiar** e cole no campo de mesmo nome. Os outros campos da câmera ficam assim: **Authentication Mode** = None, **Upload Binary Image** = habilitado e **Output Binary Image in BMP Format** = habilitado.
 
 O endereço do webhook só aparece depois que você salva com o modo Externo ativado.
@@ -86,12 +87,30 @@ Só vão para a Carbigdata as leituras completas, com 7 letras e números, em qu
 
 Como na outra Intelbras, só vão para a Carbigdata as leituras completas, com 7 letras e números, e com a posição na foto. As demais aparecem no **Status** como **Ignorado**.
 
-## 7. Vínculo de segurança
+## 7. Modo Externo: câmera Dahua ITC431-RW1F-IRL8
 
-![Câmera vinculada e botão de reset](img:gerenciar-integracao-07-externo-vinculo)
+![Dispositivo ID e endereço do servidor para a câmera Dahua](img:gerenciar-integracao-07-externo-dahua)
+
+Esta câmera envia sempre para o mesmo caminho, por isso o servidor a reconhece pelo **Dispositivo ID**, que você copia da própria câmera:
+
+1. Em **Modelo de câmera homologado** (**1**), escolha a **Dahua ITC431-RW1F-IRL8** e clique em **Salvar**.
+2. Na câmera, abra a tela de envio de eventos (a que tem **Servid plataf** e **Dispositivo ID**). Copie o **Dispositivo ID** e cole no quadro **Dispositivo ID da câmera** (**2**), no painel. Ele precisa ter pelo menos 16 caracteres e não pode ser o mesmo de outra câmera. Não compartilhe esse código. Clique em **Salvar**.
+3. No quadro **Webhook** (**3**), copie o endereço de **Servid plataf** e cole no mesmo campo da câmera. Deixe **Autenticação** desligada.
+4. Em **Função**, marque **ANPR**. Em **Carregar info**, marque **Tempo da cópia inst.** e a opção que começa com **Nº da**.
+5. Em **Config imagem**, deixe só **Imagem original** e, em **Carregando info**, **Dados e Imagens**.
+6. Ligue **Ativar** e clique em **Aplicar**. Sem isso a câmera não grava a configuração.
+7. Ajuste o **fuso horário da câmera para Brasília (GMT-3)**. Com a hora em UTC, a captura chega 3 horas adiantada e a Carbigdata pode recusar o envio.
+8. Desligue na câmera o **texto escrito sobre a foto** (data, local e outros textos), para a foto ir limpa.
+
+Só vão para a Carbigdata as leituras completas, com 7 letras e números, e com a posição na foto. As demais aparecem no **Status** como **Ignorado**.
+
+## 8. Vínculo de segurança
+
+![Câmera vinculada e botão de reset](img:gerenciar-integracao-08-externo-vinculo)
 
 No modo Externo, o **Vínculo de segurança** (**1**) prende a chave à câmera física que a usar primeiro, para que o mesmo cadastro não seja reaproveitado em outro endereço:
 
 - Enquanto nenhuma foto chegou, aparece **Aguardando primeira captura**. O endereço de rede (MAC) da câmera é travado automaticamente na primeira detecção. Nas Intelbras, o que fica travado é o número do dispositivo configurado na câmera (**Nº do Dispositivo** ou **Dispositivo ID**), e o painel mostra **Dispositivo** no lugar de MAC.
+- Na Dahua, o vínculo é o **Dispositivo ID** que você colou: aparece **Câmera identificada** e não há botão de reset. Para trocar o equipamento, altere o Dispositivo ID no quadro **Dispositivo ID da câmera** e salve.
 - Depois, aparece **Câmera vinculada**, com o MAC (ou o Dispositivo) e o **endereço cadastrado** (o da aba **Localização**).
 - Se você precisar **trocar o equipamento** (defeito, queima, manutenção), use **Resetar vínculo da câmera**. O painel mostra o endereço cadastrado e avisa que a nova câmera precisa ser instalada **exatamente nesse mesmo endereço**, senão as fotos serão enviadas para o lugar errado dentro da Carbigdata. Para confirmar, marque a caixa **Confirmo que a câmera será instalada neste mesmo endereço** e clique em **Confirmar reset**.

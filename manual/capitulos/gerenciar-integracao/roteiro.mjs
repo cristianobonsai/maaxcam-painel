@@ -1,4 +1,4 @@
-// roteiro.mjs - capitulo "Gerenciar: Integração" (7 passos): a integracao com a Carbigdata, nos modos Interno e Externo.
+// roteiro.mjs - capitulo "Gerenciar: Integração" (8 passos): a integracao com a Carbigdata, nos modos Interno e Externo.
 // Camera "Entrada". Codigos, senhas, IPs e enderecos sao inventados. O nome do parceiro pode aparecer aqui porque a aba se chama assim.
 
 const CARD = (titulo) => `section:has(h2:has-text("${titulo}"))`
@@ -85,6 +85,22 @@ export default {
       },
       destacar: [
         { por: 'css', nome: CARD('Modelo de câmera homologado'), numero: 'esquerda' },
+        { por: 'css', nome: CARD('Webhook'), numero: 'esquerda' },
+      ],
+    },
+    {
+      id: 'externo-dahua', titulo: 'Modo Externo: câmera Dahua ITC431', contexto: 'logado',
+      legenda: 'Na Dahua ITC431 você cola no painel o Dispositivo ID da câmera e copia o endereço do servidor para a tela da câmera.',
+      acao: async ({ page }) => {
+        await page.locator(`${CARD('Modelo de câmera homologado')} select`).selectOption('dahua_itc431_rw1f_irl8')
+        await page.getByText('Dispositivo ID da câmera').first().waitFor()
+        await page.locator('input[placeholder^="Ex.:"]').fill('a1b2c3d4-0000-4000-8000-0123456789ab')
+        await page.locator(CARD('Webhook')).scrollIntoViewIfNeeded()
+        await ROLAGEM(page).evaluate((el) => el.scrollBy(0, 110))
+      },
+      destacar: [
+        { por: 'css', nome: CARD('Modelo de câmera homologado'), numero: 'esquerda' },
+        { por: 'css', nome: CARD('Dispositivo ID da câmera'), numero: 'esquerda' },
         { por: 'css', nome: CARD('Webhook'), numero: 'esquerda' },
       ],
     },

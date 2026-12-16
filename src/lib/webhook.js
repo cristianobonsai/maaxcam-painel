@@ -15,3 +15,9 @@ export function urlComPorta(url) {
     return ''
   }
 }
+
+// Dahua ITC431: o Dispositivo ID da camera, colado no painel, identifica de quem e cada evento.
+// O servidor recusa menos de 16 caracteres (um ID curto seria facil de adivinhar).
+export function dispositivoIdValido(texto) {
+  return typeof texto === 'string' && texto.trim().length >= 16
+}
