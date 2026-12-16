@@ -32,6 +32,8 @@ Clique no selo **Plano** da câmera. Abre uma janela que compara os três planos
 
 O plano atual vem marcado (**1**). Para mudar, clique em **Trocar para...** no plano que você quer (**2**). Os recursos da câmera mudam conforme o plano: no Básico, por exemplo, o iframe e o YouTube aparecem com um cadeado. A troca ajusta o valor da sua próxima fatura.
 
+Câmera com a **integração ligada** (aba **Integração**) não volta para o **Básico**: desligue a integração antes.
+
 Fique de olho no aviso amarelo (**3**): ao colocar uma câmera Premium em um grupo, a transmissão solo dela no YouTube é interrompida na hora.
 
 ## 3. Excluir uma câmera

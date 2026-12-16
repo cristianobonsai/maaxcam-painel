@@ -424,6 +424,13 @@ export default function IntegracaoPanel({ id }) {
           Integração com a Carbigdata: a cada evento de linha virtual, esta câmera envia uma foto pra leitura automática de placa.
           Outras integrações vão aparecer aqui no futuro.
         </p>
+        <p className="text-sm text-slate-400">A integração exige o plano Pro ou Premium.</p>
+
+        {form.enabled && !data.enabled && data.plan === 'basico' && (
+          <p className="rounded-md border border-amber-700 bg-amber-900/30 px-3 py-2 text-sm text-amber-300">
+            Ao salvar, o plano desta câmera passa de <strong>Básico</strong> (R$ 9,90/mês) para <strong>Pro</strong> (R$ 29,90/mês, salvo condição negociada).
+          </p>
+        )}
 
         {form.enabled && (
           <div className="border-t border-slate-700 pt-3 space-y-2">
