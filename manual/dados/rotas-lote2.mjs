@@ -119,12 +119,13 @@ function integracaoPadrao(c) {
     webhook_url: `http://api.livebybit.com/api/carbigdata/webhook-externo/${c.camera_id}/demo-token-0001`,
     mac_travado: '00:00:5E:00:53:01',
     ultimo_envio_em: '13/10/2026 10:41:07', ultimo_envio_status: 'ok',
+    transporte: 'http', ftp_host: '203.0.113.10', ftp_port: 21, ftp_usuario: null, ftp_senha: null, ftp_ip: '203.0.113.20',
     modelos_homologados: MODELOS,
   }
 }
 
 const CAMPOS_INTEGRACAO = ['enabled', 'ambiente', 'tipo_reconhecimento', 'modelo_camera', 'device_id_sandbox', 'device_id_producao',
-  'device_id_qa_externo', 'device_id_producao_externo', 'horario_modo', 'horario_inicio', 'horario_fim']
+  'device_id_qa_externo', 'device_id_producao_externo', 'horario_modo', 'horario_inicio', 'horario_fim', 'transporte']
 
 /**
  * @param estado estado do mock (cameras, cartao, carbigdata, monitoramento...)
@@ -198,6 +199,18 @@ export function rotasLote2(estado, comCamera) {
         for (const k of CAMPOS_INTEGRACAO) if (corpo && k in corpo) cfg[k] = corpo[k]
         if (corpo?.api_key_sandbox) cfg.has_api_key_sandbox = true
         if (corpo?.api_key_producao) cfg.has_api_key_producao = true
+        if (cfg.transporte === 'ftp') Object.assign(cfg, { ftp_usuario: 'cam_maademo1', ftp_senha: 'demo-senha-ftp-0001' })
+        return { json: { ok: true } }
+      }) },
+    // envio por FTP: IP fixo do local (aba Seguranca)
+    { metodo: 'GET', padrao: /^\/api\/cameras\/([^/?]+)\/ftp$/,
+      resposta: (m) => comCamera(estado, m[1], (c) => {
+        const cfg = integracaoDe(c)
+        return { json: { transporte: cfg.transporte, enabled: cfg.enabled, ip: cfg.ftp_ip, ultimo_envio_em: null } }
+      }) },
+    { metodo: 'PUT', padrao: /^\/api\/cameras\/([^/?]+)\/ftp$/,
+      resposta: (m, corpo) => comCamera(estado, m[1], (c) => {
+        integracaoDe(c).ftp_ip = String(corpo?.ip || '').trim()
         return { json: { ok: true } }
       }) },
     { metodo: 'GET', padrao: /^\/api\/cameras\/([^/?]+)\/carbigdata\/capturas(\?.*)?$/,

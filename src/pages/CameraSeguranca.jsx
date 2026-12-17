@@ -6,6 +6,7 @@ import LocationEditor from '../LocationEditor.jsx'
 import CartaoPanel from '../CartaoPanel.jsx'
 import IntegracaoPanel from '../IntegracaoPanel.jsx'
 import AudioLinkPanel from '../components/AudioLinkPanel.jsx'
+import FtpIpCard from '../FtpIpCard.jsx'
 
 const PLAY_BASE = 'https://play.livebybit.com'
 const msg = (e) => (e instanceof ApiError ? e.message : 'Erro inesperado.')
@@ -621,6 +622,8 @@ export default function CameraSeguranca() {
                 </div>
                 <p className="text-xs text-slate-500">{isPrivate ? 'Privado: você controla quem assiste — libere sites (domínios) e servidores (IPs/tokens) abaixo.' : 'Público: qualquer pessoa com o link ou o iframe assiste. Selecione Privado para liberar os controles de acesso.'}</p>
               </Card>
+
+              <FtpIpCard id={id} />
 
               {isPrivate && (
                 <Card title="Domínios autorizados (sites)" icon="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z">

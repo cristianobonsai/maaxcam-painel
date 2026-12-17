@@ -13,7 +13,7 @@ Quem usa esta aba: o **dono da conta** e os convidados com a permissão **Editar
 1. **Chave de ativação** (**1**): liga e desliga a integração desta câmera. A integração exige o plano **Pro** ou **Premium**: ao salvar com a chave ligada, uma câmera do plano **Básico** passa para o **Pro**, e a tela avisa antes. Desligar a integração não volta o plano sozinho: para voltar ao Básico, desligue, salve e troque o plano em **Câmeras**. Convidados precisam também da permissão **Trocar plano** para ativar em uma câmera Básico.
 2. **Tipo de reconhecimento** (**2**): como as fotos chegam à Carbigdata.
    - **Interno (LiveByBit):** a câmera manda as fotos por **SFTP** para o LiveByBit, e o LiveByBit reenvia para a Carbigdata.
-   - **Externo (Carbigdata):** a câmera envia a foto por **webhook** para o LiveByBit, e o LiveByBit reenvia para a Carbigdata. Não usa SFTP.
+   - **Externo (Carbigdata):** a câmera envia a foto para o LiveByBit por **webhook** (ou, na Hikvision iDS-TCM403-BI, também por **FTP**, veja a seção 9), e o LiveByBit reenvia para a Carbigdata. Não usa SFTP.
 3. **Credenciais** (**3**): escolha o ambiente, **Sandbox** (de testes) ou **Produção**, e preencha o **Device ID** e a **Chave de API** desse ambiente. Dois selos mostram se cada ambiente está configurado. A chave fica guardada e não aparece de novo: para trocá-la, digite a nova (o botão **Mostrar** revela o que você está digitando). Valide as fotos em **Sandbox** antes de passar para **Produção**; o cadastro de produção é feito separadamente na Carbigdata, depois da validação.
 
 No fim da tela, o botão **Salvar** grava tudo e mostra **Alterações salvas**. Ele só aparece para quem tem permissão de editar câmeras.
@@ -52,7 +52,7 @@ Nas duas Hikvision, a configuração é feita no menu de eventos (webhook) da pr
 1. **Modelo de câmera homologado** (**1**): escolha o modelo da sua câmera. Só aparecem os modelos já validados. Depois de escolher, clique em **Salvar** no fim da tela. Enquanto você não salva, um aviso amarelo abaixo da lista lembra que o modelo ainda não está ativo (vale para os cinco modelos).
 2. **Webhook** (**2**): o painel mostra os campos com os **mesmos nomes** do menu da câmera: **Host IP Address/Domain Name**, **Host Port**, **Version** e **Host URL**. Copie cada um com o botão **Copiar** e cole no campo de mesmo nome. Os outros campos da câmera ficam assim: **Authentication Mode** = None, **Upload Binary Image** = habilitado e **Output Binary Image in BMP Format** = habilitado.
 
-O endereço do webhook só aparece depois que você salva com o modo Externo ativado.
+O endereço do webhook só aparece depois que você salva com o modo Externo ativado. Na **Hikvision iDS-TCM403-BI**, o quadro do modelo também pergunta **Como a câmera envia**: **HTTP (webhook)**, explicado aqui, ou **FTP**, explicado na seção 9.
 
 ## 5. Modo Externo: câmera Intelbras VIP 94180
 
@@ -114,3 +114,21 @@ No modo Externo, o **Vínculo de segurança** (**1**) prende a chave à câmera 
 - Na Dahua, o vínculo é o **Dispositivo ID** que você colou: aparece **Câmera identificada** e não há botão de reset. Para trocar o equipamento, altere o Dispositivo ID no quadro **Dispositivo ID da câmera** e salve.
 - Depois, aparece **Câmera vinculada**, com o MAC (ou o Dispositivo) e o **endereço cadastrado** (o da aba **Localização**).
 - Se você precisar **trocar o equipamento** (defeito, queima, manutenção), use **Resetar vínculo da câmera**. O painel mostra o endereço cadastrado e avisa que a nova câmera precisa ser instalada **exatamente nesse mesmo endereço**, senão as fotos serão enviadas para o lugar errado dentro da Carbigdata. Para confirmar, marque a caixa **Confirmo que a câmera será instalada neste mesmo endereço** e clique em **Confirmar reset**.
+
+No envio por **FTP** não existe este quadro: o que identifica a câmera é o usuário, a senha e o IP fixo do local.
+
+## 9. Modo Externo: envio por FTP (Hikvision iDS-TCM403-BI)
+
+![Escolha do envio por FTP e dados de conexão](img:gerenciar-integracao-09-externo-ftp)
+
+Use o FTP quando o canal de eventos da câmera precisa ficar livre para outro serviço. Ele exige **IP público fixo** no local, e a comunicação não é criptografada, como no webhook.
+
+1. Antes de tudo, cadastre o IP fixo na aba **Segurança**, no quadro **Envio por FTP**. Sem ele o painel não deixa salvar.
+2. Em **Modelo de câmera homologado** (**1**), escolha a **Hikvision iDS-TCM403-BI**, marque **FTP** em **Como a câmera envia** e clique em **Salvar**.
+3. No quadro **Conexão FTP** (**2**), copie o **Endereço do servidor**, a **Porta**, o **Usuário** e a **Senha**. Eles são gerados no primeiro salvamento.
+4. Na câmera, no menu **FTP**, ligue **Enable FTP**, escolha **Server Address Type: IP** e preencha os quatro dados.
+5. Ligue **Not Upload Plate Close-up**, para ir só a foto do veículo.
+6. Em **Name Rule**, inclua **Time**, **License Plate Number** e **License Plate Coordinate**. Sem os três a captura não é enviada, e o **Status** avisa.
+7. Clique em **Save**.
+
+Só vão para a Carbigdata as leituras completas, com 7 letras e números. As fotos não ficam armazenadas no LiveByBit.
