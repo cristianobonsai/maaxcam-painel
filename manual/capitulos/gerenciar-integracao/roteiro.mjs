@@ -1,4 +1,4 @@
-// roteiro.mjs - capitulo "Gerenciar: Integração" (8 passos): a integracao com a Carbigdata, nos modos Interno e Externo.
+// roteiro.mjs - capitulo "Gerenciar: Integração" (9 passos): a integracao com a Carbigdata, nos modos Interno e Externo.
 // Camera "Entrada". Codigos, senhas, IPs e enderecos sao inventados. O nome do parceiro pode aparecer aqui porque a aba se chama assim.
 
 const CARD = (titulo) => `section:has(h2:has-text("${titulo}"))`
@@ -114,6 +114,21 @@ export default {
       },
       destacar: [
         { por: 'css', nome: CARD('Vínculo de segurança'), numero: 'esquerda' },
+      ],
+    },
+    {
+      id: 'externo-ftp', titulo: 'Modo Externo: envio por FTP', contexto: 'logado',
+      legenda: 'Na Hikvision iDS-TCM403-BI você pode trocar o envio para FTP: salve e copie os quatro dados para o menu FTP da câmera.',
+      acao: async ({ page }) => {
+        await page.getByRole('button', { name: 'FTP', exact: true }).click()
+        await page.locator('button:text-is("Salvar")').click()
+        await page.getByText('Endereço do servidor').first().waitFor()
+        await page.locator(CARD('Modelo de câmera homologado')).scrollIntoViewIfNeeded()
+        await ROLAGEM(page).evaluate((el) => el.scrollBy(0, 220))
+      },
+      destacar: [
+        { por: 'css', nome: CARD('Modelo de câmera homologado'), numero: 'esquerda' },
+        { por: 'css', nome: CARD('Conexão FTP'), numero: 'esquerda' },
       ],
     },
   ],

@@ -10,6 +10,8 @@ const MODELO_INTELBRAS_5460 = 'intelbras_vip5460_lpr_ia'
 // Dahua ITC431: envia sempre para um caminho fixo, entao o cliente cola aqui o Dispositivo ID da camera
 const MODELO_DAHUA = 'dahua_itc431_rw1f_irl8'
 // Nas Intelbras e na Dahua o vinculo de seguranca e pelo numero do dispositivo, nao pelo MAC
+// Modelos que tambem enviam por FTP (17/12/2026), limitados ao IP fixo cadastrado na aba Seguranca
+const MODELOS_FTP = ['hikvision_ids_tcm403bi']
 const vinculaPorDispositivo = (modelo) => modelo === MODELO_INTELBRAS || modelo === MODELO_INTELBRAS_5460 || modelo === MODELO_DAHUA
 
 const msg = (e) => (e instanceof ApiError ? e.message : 'Erro inesperado.')
@@ -334,6 +336,7 @@ export default function IntegracaoPanel({ id }) {
         ambiente: d.ambiente,
         tipoReconhecimento: d.tipo_reconhecimento || 'interno',
         modeloCamera: d.modelo_camera || '',
+        transporte: d.transporte || 'http',
         // Na Dahua o ID colado fica gravado no campo do vinculo (mac_travado)
         dispositivoId: d.modelo_camera === MODELO_DAHUA ? (d.mac_travado || '') : '',
         deviceIdSandbox: d.device_id_sandbox || '',
@@ -379,6 +382,7 @@ export default function IntegracaoPanel({ id }) {
         ambiente: form.ambiente,
         tipo_reconhecimento: form.tipoReconhecimento,
         modelo_camera: form.modeloCamera || null,
+        transporte: form.tipoReconhecimento === 'externo' && MODELOS_FTP.includes(form.modeloCamera) ? form.transporte : 'http',
         device_id_sandbox: form.deviceIdSandbox.trim(),
         device_id_producao: form.deviceIdProducao.trim(),
         device_id_qa_externo: form.deviceIdQaExterno.trim(),
@@ -409,6 +413,8 @@ export default function IntegracaoPanel({ id }) {
   const widthPct = Math.max(0, ((janela.endMin - janela.startMin) / 1440) * 100)
 
   const tipoExterno = form.tipoReconhecimento === 'externo'
+  const podeFtp = tipoExterno && MODELOS_FTP.includes(form.modeloCamera)
+  const ftp = podeFtp && form.transporte === 'ftp'
   const sandboxOk = data.has_api_key_sandbox && (tipoExterno ? form.deviceIdQaExterno : data.device_id_sandbox)
   const producaoOk = data.has_api_key_producao && (tipoExterno ? form.deviceIdProducaoExterno : data.device_id_producao)
   const endpointHost = form.ambiente === 'producao' ? 'iot.carbigdata.com.br' : 'evo-sandbox.carbigdata.com.br'
@@ -441,7 +447,9 @@ export default function IntegracaoPanel({ id }) {
               onChange={(v) => setForm(f => ({ ...f, tipoReconhecimento: v }))}
             />
             <p className="text-xs text-slate-500">
-              {tipoExterno
+              {ftp
+                ? 'A câmera envia a captura por FTP ao LiveByBit, que reenvia pra Carbigdata. A foto não é armazenada.'
+                : tipoExterno
                 ? 'A câmera envia a captura por webhook ao LiveByBit, que reenvia pra Carbigdata (não usa SFTP).'
                 : 'A câmera manda as capturas por SFTP; o LiveByBit reenvia pra Carbigdata.'}
             </p>
@@ -551,6 +559,16 @@ export default function IntegracaoPanel({ id }) {
                 Clique em <strong>Salvar</strong>, no fim da tela, para ativar este modelo.
               </p>
             )}
+            {podeFtp && (
+              <div className="border-t border-slate-700 pt-3 space-y-2">
+                <div className="text-xs uppercase tracking-wide text-slate-400 font-semibold">Como a câmera envia</div>
+                <Segmented
+                  options={[['http', 'HTTP (webhook)'], ['ftp', 'FTP']]}
+                  value={form.transporte}
+                  onChange={(v) => setForm(f => ({ ...f, transporte: v }))}
+                />
+              </div>
+            )}
           </Card>
         )}
 
@@ -573,7 +591,47 @@ export default function IntegracaoPanel({ id }) {
           </Card>
         )}
 
-        {tipoExterno && (() => {
+        {ftp && (
+          <Card title="Conexão FTP" icon={ICONS.upload}>
+            {!data.ftp_ip ? (
+              <p role="status" className="rounded-md border border-amber-500/30 bg-amber-500/15 px-3 py-2 text-sm text-amber-300">
+                Primeiro cadastre o <strong>IP fixo do local</strong> na aba <strong>Segurança</strong> (quadro Envio por FTP). Sem ele não é possível salvar em FTP.
+              </p>
+            ) : (
+              <p className="text-xs text-slate-400">
+                O servidor só aceita esta câmera a partir do IP <code className="text-emerald-300">{data.ftp_ip}</code>. Para mudar, use a aba <strong>Segurança</strong>.
+              </p>
+            )}
+            {!data.ftp_usuario ? (
+              <p className="text-sm text-slate-400">O usuário e a senha FTP são gerados quando você salvar com o envio por FTP.</p>
+            ) : (
+              <>
+                {[
+                  ['Endereço do servidor', data.ftp_host],
+                  ['Porta', String(data.ftp_port)],
+                  ['Usuário', data.ftp_usuario],
+                  ['Senha', data.ftp_senha],
+                ].map(([rotulo, valor]) => (
+                  <div key={rotulo} className="space-y-1">
+                    <div className="text-xs uppercase tracking-wide text-slate-400">{rotulo}</div>
+                    <div className="flex gap-2 items-center">
+                      <code className="flex-1 break-all rounded-md bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-emerald-300">{valor}</code>
+                      <CopyButton text={valor} />
+                    </div>
+                  </div>
+                ))}
+                <ul className="list-disc pl-5 space-y-1 text-xs text-slate-500">
+                  <li>Na câmera, no menu <strong>FTP</strong>, ligue <strong>Enable FTP</strong>, escolha <strong>Server Address Type: IP</strong> e preencha os quatro dados acima.</li>
+                  <li>Ligue <strong>Not Upload Plate Close-up</strong> (enviar só a foto do veículo).</li>
+                  <li>Em <strong>Name Rule</strong>, inclua <strong>Time</strong>, <strong>License Plate Number</strong> e <strong>License Plate Coordinate</strong>. Sem os três a captura não é enviada.</li>
+                  <li>Clique em <strong>Save</strong>.</li>
+                </ul>
+              </>
+            )}
+          </Card>
+        )}
+
+        {tipoExterno && !ftp && (() => {
           const webhook = data.webhook_url ? parseWebhookUrl(data.webhook_url) : null
           return (
             <Card title="Webhook" icon={ICONS.link}>
@@ -731,7 +789,7 @@ export default function IntegracaoPanel({ id }) {
           </Card>
         )}
 
-        {tipoExterno && form.modeloCamera !== MODELO_DAHUA && (
+        {tipoExterno && !ftp && form.modeloCamera !== MODELO_DAHUA && (
           <Card title="Vínculo de segurança" icon={ICONS.lock}>
             <p className="text-xs text-slate-500 -mt-1">
               Trava esta chave à câmera física que a utilizar primeiro, evitando que o mesmo cadastro seja reaproveitado em outro endereço.

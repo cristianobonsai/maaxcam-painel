@@ -1,6 +1,6 @@
 # Gerenciar: Segurança
 
-A aba **Segurança** decide **quem pode assistir** à sua câmera. Para abri-la, clique em **Gerenciar** na câmera e depois na aba **Segurança**. Nas imagens, os números vermelhos indicam onde você deve olhar ou clicar.
+A aba **Segurança** decide **quem pode assistir** à sua câmera e guarda o **IP fixo** do local, usado pelo envio por FTP. Para abri-la, clique em **Gerenciar** na câmera e depois na aba **Segurança**. Nas imagens, os números vermelhos indicam onde você deve olhar ou clicar.
 
 ## 1. Público ou privado
 
@@ -36,3 +36,13 @@ Para voltar ao normal, clique em **Público**. Os controles somem e o link volta
 3. **Token** (**3**): escreva um rótulo (por exemplo, "Servidor A") e clique em **Gerar token**. O painel mostra o link HLS já com a chave de acesso (`?key=...`). Clique em **Copiar** e use esse link no outro serviço.
 
 Cada item tem o botão **Remover**. Ao remover um token, o link dele deixa de funcionar. Se a câmera for privada e você ainda não tiver nenhum token, o link da foto (aba **Transmissão**) pede que você gere um aqui antes.
+
+## 4. Envio por FTP: o IP fixo do local
+
+![Quadro Envio por FTP com o IP do local](img:gerenciar-seguranca-04-ftp)
+
+O quadro **Envio por FTP** (**1**) só interessa a quem usa a aba **Integração** com envio por **FTP** (veja **Gerenciar: Integração**). Ele aparece tanto em câmera pública quanto privada.
+
+- Informe o **IP público fixo** do local onde a câmera está instalada e clique em **Salvar IP**. É um endereço só, por exemplo `203.0.113.21`. Endereços internos da rede (como os que começam com `192.168`) não servem.
+- O servidor **só aceita a câmera a partir desse endereço**. Sem um IP fixo contratado com a operadora, não use FTP. A mudança vale em até 1 minuto.
+- Com o FTP em uso, o quadro mostra o IP liberado e o **último recebimento**. Se passar de 1 hora sem receber, aparece um aviso: confira se o IP do local mudou e atualize o campo. Em um local com pouco movimento, o aviso também pode aparecer sem que haja problema.

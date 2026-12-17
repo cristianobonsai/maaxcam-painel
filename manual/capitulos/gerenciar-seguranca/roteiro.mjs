@@ -1,4 +1,4 @@
-// roteiro.mjs - capitulo "Gerenciar: Segurança" (3 passos). Usa a camera "Entrada"; muda para Privado e adiciona
+// roteiro.mjs - capitulo "Gerenciar: Segurança" (4 passos). Usa a camera "Entrada"; muda para Privado e adiciona
 // um dominio, um IP e um token (tudo ficticio, so no estado do robo). Nada sai do computador.
 
 const CARD = (titulo) => `section:has(h2:text-is("${titulo}"))`
@@ -56,6 +56,19 @@ export default {
         { por: 'css', nome: 'li:has-text("exemplo.com.br") >> nth=0', numero: 'esquerda' },
         { por: 'css', nome: 'li:has-text("Escritório") >> nth=0', numero: 'esquerda' },
         { por: 'css', nome: 'li:has-text("Servidor A") >> nth=0', numero: 'esquerda' },
+      ],
+    },
+    {
+      id: 'ftp', titulo: 'IP fixo para envio por FTP', contexto: 'logado',
+      legenda: 'Se a câmera envia por FTP para a integração, informe aqui o IP público fixo do local. O servidor só aceita a câmera a partir dele.',
+      acao: async ({ page }) => {
+        await page.locator(`${CARD('Envio por FTP')} input`).fill('203.0.113.21')
+        await page.locator(`${CARD('Envio por FTP')} button:text-is("Salvar IP")`).click()
+        await page.getByText('IP salvo').first().waitFor()
+        await page.locator(CARD('Envio por FTP')).scrollIntoViewIfNeeded()
+      },
+      destacar: [
+        { por: 'css', nome: CARD('Envio por FTP'), numero: 'esquerda' },
       ],
     },
   ],
