@@ -5,7 +5,10 @@ import { usePermissions } from '../hooks/usePermissions'
 import LocationEditor from '../LocationEditor.jsx'
 import CartaoPanel from '../CartaoPanel.jsx'
 import IntegracaoPanel from '../IntegracaoPanel.jsx'
-import { lerFuncao } from '../lib/funcaoCamera'
+import { abasDaCamera, lerFuncao, seloIntegracao } from '../lib/funcaoCamera'
+import FuncaoCamera from '../components/FuncaoCamera'
+import SeloIntegracao from '../components/SeloIntegracao'
+import AvisoPreco from '../components/AvisoPreco'
 import AudioLinkPanel from '../components/AudioLinkPanel.jsx'
 import FtpIpCard from '../FtpIpCard.jsx'
 
@@ -85,6 +88,8 @@ function Metric({ label, value }) {
   )
 }
 
+const ABAS = { edit: 'Editar', stream: 'Transmissão', security: 'Segurança', local: 'Localização', monitor: 'Monitoramento', cartao: 'Cartões', integracao: 'Integração' }
+
 function MonitorPanel({ id }) {
   const [mon, setMon] = useState(null)
   const [err, setErr] = useState('')
@@ -151,6 +156,18 @@ function MonitorPanel({ id }) {
   const mostraDiag = !!diag && diag.cause !== 'ok' && !dup
   const hist = mon.diag?.enabled ? (mon.history || []) : null
   const histCor = { queda: 'text-red-300', volta: 'text-emerald-300', troca_ip: 'text-orange-300', bloqueio: 'text-orange-300', rodizio: 'text-orange-300', plataforma: 'text-slate-400' }
+
+  // [TIPO-CAMERA] estado do envio de capturas
+  const funcao = lerFuncao(mon)
+  const cartaoIntegracao = funcao.integracao && (
+    <Card title="Integração" icon="M4 12h16M13 5l7 7-7 7">
+      <SeloIntegracao selo={seloIntegracao(mon.integracao_status)} />
+      <p className="text-sm text-slate-400">
+        Último recebimento: <span className="text-slate-200">{mon.integracao_status?.desde ? new Date(mon.integracao_status.desde).toLocaleString('pt-BR') : '—'}</span>
+      </p>
+    </Card>
+  )
+  if (!funcao.video) return <div className="max-w-3xl space-y-5">{cartaoIntegracao}</div>
 
   const chronic = mon.chronic || null
   const notice = mon.notice || null
@@ -258,6 +275,8 @@ function MonitorPanel({ id }) {
         )}
       </Card>
 
+      {cartaoIntegracao}
+
       <Card title="Números da transmissão" icon="M3 3v18h18M7 14l3-3 4 4 5-6">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <Metric label="Resolução" value={mon.resolucao} />
@@ -323,6 +342,7 @@ export default function CameraSeguranca() {
   const [newTokenLabel, setNewTokenLabel] = useState('')
   const [ytKey, setYtKey] = useState('')
   const [edit, setEdit] = useState(null)
+  const [cam, setCam] = useState(null)
   const [editSaving, setEditSaving] = useState(false)
   const [editError, setEditError] = useState('')
   const [editOk, setEditOk] = useState(false)
@@ -341,21 +361,27 @@ export default function CameraSeguranca() {
   useEffect(() => { load() }, [load])
   useEffect(() => { if (data) setYtKey(data.youtube_key || '') }, [data])
 
+  const aplicarCamera = useCallback((c) => {
+    if (!c) return
+    setCam(c)
+    setEdit({ name: c.name || '', brand: c.brand || '', cloud: c.cloud || '', project: c.project || '', enabled: !!c.enabled, quality_tier: c.quality_tier || '1080p', usa_video: lerFuncao(c).video, usa_integracao: lerFuncao(c).integracao })
+  }, [])
+
   useEffect(() => {
     let alive = true
     api.get(`/api/cameras/${id}`)
-      .then((c) => {
-        if (alive && c) setEdit({ name: c.name || '', brand: c.brand || '', cloud: c.cloud || '', project: c.project || '', enabled: !!c.enabled, quality_tier: c.quality_tier || '1080p' })
-      })
+      .then((c) => { if (alive) aplicarCamera(c) })
       .catch(() => {})
     return () => { alive = false }
-  }, [id])
+  }, [id, aplicarCamera])
 
   async function saveEdit() {
     if (!edit || !edit.name.trim()) { setEditError('O nome é obrigatório.'); return }
+    if (!edit.usa_video && !edit.usa_integracao) { setEditError('Marque pelo menos uma opção.'); return }
     setEditSaving(true); setEditError(''); setEditOk(false)
     try {
-      await api.put(`/api/cameras/${id}`, { name: edit.name.trim(), brand: edit.brand.trim(), cloud: edit.cloud.trim(), project: edit.project.trim(), enabled: edit.enabled, quality_tier: edit.quality_tier })
+      await api.put(`/api/cameras/${id}`, { name: edit.name.trim(), brand: edit.brand.trim(), cloud: edit.cloud.trim(), project: edit.project.trim(), enabled: edit.enabled, quality_tier: edit.quality_tier, usa_video: edit.usa_video, usa_integracao: edit.usa_integracao })
+      aplicarCamera(await api.get(`/api/cameras/${id}`))
       await load()
       setEditOk(true)
       setTimeout(() => setEditOk(false), 3000)
@@ -396,6 +422,11 @@ export default function CameraSeguranca() {
   const snapshotBase = `${import.meta.env.VITE_API_URL || 'https://api.livebybit.com'}/api/cameras/${id}/snapshot.jpg`
   const snapshotLink = isPrivate && firstToken ? `${snapshotBase}?key=${firstToken}` : snapshotBase
 
+  // [TIPO-CAMERA] so aparecem as abas que valem para este tipo (sem a resposta da camera, todas)
+  const abas = cam ? abasDaCamera(cam) : Object.keys(ABAS)
+  const aba = abas.includes(tab) ? tab : 'edit'
+  const funcao = lerFuncao(cam)
+
   return (
     <div className="h-screen overflow-y-auto text-slate-200">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 space-y-6 relative z-10">
@@ -408,23 +439,25 @@ export default function CameraSeguranca() {
             <h1 className="font-display text-2xl font-bold text-white">{data.name || data.camera_id}</h1>
             <div className="text-xs text-slate-500">{data.camera_id}</div>
           </div>
-          <span className={`rounded-full px-3 py-1 text-xs font-medium ${isPrivate ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300'}`}>
-            {isPrivate ? 'Privado' : 'Público'}
-          </span>
+          {funcao.video && (
+            <span className={`rounded-full px-3 py-1 text-xs font-medium ${isPrivate ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300'}`}>
+              {isPrivate ? 'Privado' : 'Público'}
+            </span>
+          )}
         </div>
 
         {error && <div className="rounded-md bg-red-500/15 border border-red-500/30 text-red-300 text-sm px-3 py-2">{error}</div>}
 
         <div className="flex gap-6 border-b border-slate-700">
-          {[['edit', 'Editar'], ['stream', 'Transmissão'], ['security', 'Segurança'], ['local', 'Localização'], ['monitor', 'Monitoramento'], ['cartao', 'Cartões'], ['integracao', 'Integração']].map(([key, label]) => (
+          {abas.map((key) => (
             <button key={key} onClick={() => setTab(key)}
-              className={`pb-3 text-sm font-semibold border-b-2 -mb-px ${tab === key ? 'border-blue-500 text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
-              {label}
+              className={`pb-3 text-sm font-semibold border-b-2 -mb-px ${aba === key ? 'border-blue-500 text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
+              {ABAS[key]}
             </button>
           ))}
         </div>
 
-        {tab === 'edit' ? (
+        {aba === 'edit' ? (
           <div className="max-w-2xl">
             <Card title="Dados da câmera" icon="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z">
               {!edit ? (
@@ -451,6 +484,12 @@ export default function CameraSeguranca() {
                     <input value={edit.project} onChange={(e) => setEdit((p) => ({ ...p, project: e.target.value }))} placeholder="Ex.: Condomínio X"
                       className="w-full rounded-md bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" />
                   </div>
+                  <FuncaoCamera video={edit.usa_video} integracao={edit.usa_integracao} onChange={(campo, v) => setEdit((p) => ({ ...p, [campo]: v }))} />
+                  <AvisoPreco
+                    atual={cam}
+                    novo={{ plan: edit.usa_integracao && !lerFuncao(cam).integracao && cam?.plan === 'basico' ? 'pro' : cam?.plan, usa_video: edit.usa_video, usa_integracao: edit.usa_integracao }}
+                  />
+                  {edit.usa_video && (
                   <div className="space-y-1">
                     <div className="text-xs uppercase tracking-wide text-slate-400">Qualidade contratada</div>
                     <select value={edit.quality_tier} onChange={(e) => setEdit((p) => ({ ...p, quality_tier: e.target.value }))}
@@ -461,6 +500,7 @@ export default function CameraSeguranca() {
                     </select>
                     <p className="text-xs text-amber-300/90">Qualidades acima de 1080p têm custo adicional. Cobramos pelo que sua câmera realmente envia: se houver diferença entre o contratado e o enviado, você será avisado para ajustar.</p>
                   </div>
+                  )}
                   <label className="flex items-center gap-2">
                     <input type="checkbox" checked={edit.enabled} onChange={(e) => setEdit((p) => ({ ...p, enabled: e.target.checked }))} className="size-4" />
                     <span className="text-sm text-slate-300">Câmera ativa</span>
@@ -480,12 +520,12 @@ export default function CameraSeguranca() {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500">A localização fica na aba <strong>Localização</strong> e a chave do YouTube na aba <strong>Transmissão</strong>.</p>
+                  <p className="text-xs text-slate-500">A localização fica na aba <strong>Localização</strong>{edit.usa_video && <> e a chave do YouTube na aba <strong>Transmissão</strong></>}.</p>
                 </div>
               )}
             </Card>
           </div>
-        ) : tab === 'stream' ? (
+        ) : aba === 'stream' ? (
           <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] gap-5 items-start">
 
             <div className="space-y-5">
@@ -611,7 +651,10 @@ export default function CameraSeguranca() {
 
             </div>
           </div>
-        ) : tab === 'security' ? (
+        ) : aba === 'security' ? (
+          !funcao.video ? (
+          <div className="max-w-2xl"><FtpIpCard id={id} /></div>
+          ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
             <div className="space-y-5">
               <Card title="Privacidade" icon="M6 21h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2ZM8 11V7a4 4 0 0 1 8 0v4">
@@ -701,12 +744,13 @@ export default function CameraSeguranca() {
               </div>
             )}
           </div>
-        ) : tab === 'monitor' ? (
+          )
+        ) : aba === 'monitor' ? (
           <MonitorPanel id={id} />
-        ) : tab === 'cartao' ? (
+        ) : aba === 'cartao' ? (
           <CartaoPanel id={id} />
-        ) : tab === 'integracao' ? (
-          <IntegracaoPanel id={id} video={lerFuncao(data).video} />
+        ) : aba === 'integracao' ? (
+          <IntegracaoPanel id={id} video={funcao.video} />
         ) : (
           <LocationEditor cameraId={id} />
         )}

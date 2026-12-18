@@ -43,3 +43,10 @@ export function precoDaCamera(camera, precos) {
   const chave = plano === 'pro' && integracao && !video ? 'integracao' : plano
   return { chave, rotulo: PLAN_LABELS[chave] || chave, ...precosDe(precos, chave) }
 }
+
+// { antes, depois } quando salvar faz a camera custar mais (para avisar na hora de marcar); senao null
+export function mudancaDePreco(atual, novo, precos) {
+  const antes = precoDaCamera(atual, precos)
+  const depois = precoDaCamera(novo, precos)
+  return antes.chave !== depois.chave && depois.preco > antes.preco ? { antes, depois } : null
+}

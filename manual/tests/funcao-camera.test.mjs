@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { abasDaCamera, estaNoAr, lerFuncao, precisaDeAcao, seloIntegracao } from '../../src/lib/funcaoCamera.js'
-import { aplicarPrecos, formatarPreco, precoDaCamera } from '../../src/lib/planos.js'
+import { aplicarPrecos, formatarPreco, mudancaDePreco, precoDaCamera } from '../../src/lib/planos.js'
 
 const SO_VIDEO = { usa_video: true, usa_integracao: false }
 const SO_INTEGRACAO = { usa_video: false, usa_integracao: true }
@@ -80,4 +80,18 @@ test('precisa de acao: com falha ou sem comunicacao, so camera ativa', () => {
   assert.equal(precisaDeAcao(cam('sem_capturas')), false)
   assert.equal(precisaDeAcao(cam('com_falha', { enabled: false })), false)
   assert.equal(precisaDeAcao({ ...SO_VIDEO, enabled: true, integracao_status: st('com_falha') }), false)
+})
+
+test('avisa antes de salvar quando a camera passa a custar mais', () => {
+  const resumo = (m) => m && [m.antes.rotulo, m.antes.preco, m.depois.rotulo, m.depois.preco]
+  const basico = { plan: 'basico', ...SO_VIDEO }
+  assert.deepEqual(resumo(mudancaDePreco(basico, { plan: 'pro', ...AS_DUAS }, DESCONTO)), ['Básico', 9.9, 'Pro', 29.9])
+  assert.deepEqual(resumo(mudancaDePreco({ plan: 'pro', ...SO_INTEGRACAO }, { plan: 'pro', ...AS_DUAS }, DESCONTO)),
+    ['Integração', 19.9, 'Pro', 29.9])
+})
+
+test('sem aviso quando o valor nao sobe', () => {
+  assert.equal(mudancaDePreco({ plan: 'pro', ...AS_DUAS }, { plan: 'pro', ...SO_INTEGRACAO }, DESCONTO), null)
+  assert.equal(mudancaDePreco({ plan: 'pro', ...SO_INTEGRACAO }, { plan: 'pro', ...AS_DUAS }, null), null)
+  assert.equal(mudancaDePreco({ plan: 'premium', ...SO_VIDEO }, { plan: 'premium', ...AS_DUAS }, DESCONTO), null)
 })
