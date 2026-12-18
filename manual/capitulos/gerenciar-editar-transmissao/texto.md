@@ -11,7 +11,7 @@ Este capítulo explica as duas primeiras. Nas imagens, os números vermelhos ind
 As abas ficam no alto da tela (**1**) e o selo de privacidade no canto (**2**). Na aba **Editar** você muda os dados da câmera:
 
 - **Nome** (**3**): é obrigatório. Use um nome que ajude a reconhecer a câmera, por exemplo o lugar onde ela fica. **Marca**, **Cloud** e **Projeto/Cliente** são opcionais e servem para organizar e buscar na lista.
-- **Como esta câmera vai funcionar?** (**4**): **Transmissão de vídeo**, **Integração** ou as duas (pelo menos uma). Marcar **Integração** em uma câmera **Básico** passa a câmera para o **Pro**, e a tela avisa o novo valor antes de salvar. Não dá para desmarcar **Integração** com o envio ligado, nem **Transmissão de vídeo** com a retransmissão para o YouTube ligada ou com a câmera em um grupo.
+- **Como esta câmera vai funcionar?** (**4**): **Transmissão de vídeo**, **Integração** ou as duas (pelo menos uma). Marcar **Integração** em uma câmera **Básico** passa a câmera para o **Pro**, e a tela avisa o novo valor antes de salvar. Não dá para desmarcar **Integração** com o envio ligado, nem **Transmissão de vídeo** com a retransmissão para o YouTube ligada ou com a câmera em um grupo. Ligar a **Transmissão de vídeo** em uma câmera só de integração muda o valor cobrado: um convidado precisa também da permissão **Trocar plano**.
 - **Qualidade contratada** (**5**): 1080p ou inferior (15 fps), 2K / QHD (30 fps) ou 4K / UHD (30 fps). Qualidades acima de 1080p têm custo adicional. Cobramos pelo que a câmera realmente envia: se houver diferença entre o contratado e o enviado, você é avisado para ajustar.
 - **Câmera ativa** (**6**): desmarque para desativar a câmera. Ela passa a aparecer como **Inativa** na lista.
 
