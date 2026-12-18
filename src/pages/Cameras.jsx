@@ -2,34 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../lib/api'
 import { usePermissions } from '../hooks/usePermissions'
+import FuncaoCamera from '../components/FuncaoCamera'
+import CartoesPlano, { Preco } from '../components/CartoesPlano'
+import { lerFuncao } from '../lib/funcaoCamera'
+import { aplicarPrecos, formatarPreco, precoDaCamera, precosDe, PLAN_LABELS } from '../lib/planos'
 
-const EMPTY = { name: '', streamKey: '', brand: '', cloud: '', project: '', qualityTier: '1080p', plan: 'basico' }
-
-const PLAN_PRICES = { basico: 9.90, pro: 29.90, premium: 32.90 }
-const PLAN_LABELS = { basico: 'Básico', pro: 'Pro', premium: 'Premium' }
-
-const PLANS = [
-  {
-    key: 'basico',
-    nome: 'Básico',
-    preco: 9.90,
-    features: ['Chave RTMP / câmeras IP', 'Chave HLS / M3U8', 'Chave pública ou privada'],
-  },
-  {
-    key: 'pro',
-    nome: 'Pro',
-    preco: 29.90,
-    popular: true,
-    features: ['Tudo do Básico', 'Código iframe para embed', 'Fotos JPG a cada 15 min', 'Retransmissão pro YouTube', 'Áudio personalizado no YouTube'],
-  },
-  {
-    key: 'premium',
-    nome: 'Premium',
-    preco: 32.90,
-    extra: '+ R$ 59,90 por grupo/mês',
-    features: ['Tudo do Pro', 'Inserção em grupos', 'Grupo de até 7 câmeras no YouTube'],
-  },
-]
+const EMPTY = { name: '', brand: '', cloud: '', project: '', qualityTier: '1080p', plan: 'basico', video: true, integracao: false }
 
 const PAGE_SIZES = [10, 20, 50, 100]
 
@@ -52,6 +30,7 @@ export default function Cameras() {
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [planBusy, setPlanBusy] = useState(null)
   const [planModalCam, setPlanModalCam] = useState(null)
+  const [precos, setPrecos] = useState(null)
 
   const [pageSize, setPageSize] = useState(10)
   const [page, setPage] = useState(1)
@@ -70,9 +49,19 @@ export default function Cameras() {
   }
 
   useEffect(() => { load() }, [])
+  // API antiga sem a rota: ficam os precos de tabela
+  useEffect(() => { api.get('/api/plans/precos').then(setPrecos).catch(() => {}) }, [])
   useEffect(() => { setPage(1) }, [statusFilter, query, pageSize])
 
   function setField(k, v) { setForm((f) => ({ ...f, [k]: v })) }
+
+  function setFuncao(campo, valor) {
+    setForm((f) => {
+      const novo = { ...f, [campo === 'usa_video' ? 'video' : 'integracao']: valor }
+      if (novo.integracao && novo.plan === 'basico') novo.plan = 'pro'
+      return novo
+    })
+  }
 
   function openCreate() {
     setMode('create'); setForm(EMPTY); setFormError(''); setCreated(null)
@@ -81,6 +70,7 @@ export default function Cameras() {
 
   async function handleSubmit() {
     if (!form.name.trim()) { setFormError('O nome é obrigatório.'); return }
+    if (!form.video && !form.integracao) { setFormError('Marque pelo menos uma opção.'); return }
     setSubmitting(true); setFormError('')
     try {
       const body = {
@@ -88,11 +78,13 @@ export default function Cameras() {
         brand: form.brand.trim(),
         cloud: form.cloud.trim(),
         project: form.project.trim(),
-        quality_tier: form.qualityTier || '1080p',
-        plan: form.plan || 'basico',
+        quality_tier: form.video ? form.qualityTier || '1080p' : '1080p',
+        plan: form.video ? form.plan || 'basico' : 'pro',
+        usa_video: form.video,
+        usa_integracao: form.integracao,
       }
-      if (form.streamKey.trim()) body.stream_key = form.streamKey.trim()
-      setCreated(await api.post('/api/cameras', body))
+      const resposta = await api.post('/api/cameras', body)
+      setCreated({ ...resposta, usa_video: form.video, usa_integracao: form.integracao })
       closeForm()
       await load()
     } catch (e) {
@@ -182,7 +174,7 @@ export default function Cameras() {
     .sort((a, b) => (a.name || a.camera_id).localeCompare(b.name || b.camera_id, 'pt', { sensitivity: 'base' }))
 
   const planCounts = cameras.reduce((acc, c) => {
-    const p = c.plan || 'basico'
+    const p = precoDaCamera(c, precos).chave
     acc[p] = (acc[p] || 0) + 1
     return acc
   }, {})
@@ -228,20 +220,6 @@ export default function Cameras() {
                 <span className="mb-1 block text-sm text-slate-400">Nome *</span>
                 <input value={form.name} onChange={(e) => setField('name', e.target.value)} className={inputCls} placeholder="Ex.: Portão da frente" />
               </label>
-
-              <label className="block">
-                <span className="mb-1 block text-sm text-slate-400">Plano desta câmera *</span>
-                <select value={form.plan} onChange={(e) => setField('plan', e.target.value)} className={inputCls}>
-                  <option value="basico">Básico — R$9,90/mês (só transmissão)</option>
-                  <option value="pro">Pro — R$29,90/mês (+ embed, YouTube, áudio, foto)</option>
-                  <option value="premium">Premium — R$32,90/mês (+ pode entrar em Grupos)</option>
-                </select>
-              </label>
-
-              <label className="block">
-                <span className="mb-1 block text-sm text-slate-400">Stream key <span className="text-slate-600">(opcional — vazio = gerado automaticamente)</span></span>
-                <input value={form.streamKey} onChange={(e) => setField('streamKey', e.target.value)} className={inputCls} placeholder="sem espaços; deixe vazio para gerar" />
-              </label>
               <label className="block">
                 <span className="mb-1 block text-sm text-slate-400">Marca <span className="text-slate-600">(opcional)</span></span>
                 <input value={form.brand} onChange={(e) => setField('brand', e.target.value)} className={inputCls} placeholder="Ex.: Intelbras, Hikvision" />
@@ -254,7 +232,41 @@ export default function Cameras() {
                 <span className="mb-1 block text-sm text-slate-400">Projeto/Cliente <span className="text-slate-600">(opcional)</span></span>
                 <input value={form.project} onChange={(e) => setField('project', e.target.value)} className={inputCls} placeholder="Ex.: Condomínio X" />
               </label>
-              <label className="block sm:col-span-2">
+            </div>
+            <div className="mt-4">
+              <FuncaoCamera video={form.video} integracao={form.integracao} onChange={setFuncao} />
+            </div>
+            {form.video && (
+              <div className="mt-4">
+                <div className="mb-3 text-sm text-slate-400">Plano desta câmera *</div>
+                <CartoesPlano
+                  planos={aplicarPrecos(precos)}
+                  marcado={form.plan}
+                  seloMarcado="ESCOLHIDO"
+                  botao={(p) => {
+                    const bloqueado = form.integracao && p.key === 'basico'
+                    return {
+                      texto: form.plan === p.key ? 'Escolhido' : `Escolher ${p.nome}`,
+                      desabilitado: bloqueado || form.plan === p.key,
+                      motivo: bloqueado ? 'Integração exige Pro' : null,
+                      onClick: () => setField('plan', p.key),
+                    }
+                  }}
+                />
+              </div>
+            )}
+            {!form.video && form.integracao && (
+              <div className="mt-4 rounded-lg border border-blue-500 bg-blue-950/30 p-4">
+                <div className="text-base font-semibold">Integração</div>
+                <Preco {...precosDe(precos, 'integracao')} />
+                <p className="mt-1 text-sm text-slate-400">
+                  Plano Pro.{precosDe(precos, 'integracao').preco < precosDe(precos, 'integracao').precoCheio ? '' : ' Condições especiais podem ser combinadas.'}
+                </p>
+              </div>
+            )}
+            {form.video && (
+              <div className="mt-4">
+              <label className="block">
                 <span className="mb-1 block text-sm text-slate-400">Qualidade contratada</span>
                 <select value={form.qualityTier} onChange={(e) => setField('qualityTier', e.target.value)} className={inputCls}>
                   <option value="1080p">1080p ou inferior (15 fps)</option>
@@ -265,10 +277,13 @@ export default function Cameras() {
                   Qualidades acima de 1080p têm custo adicional. Sua câmera é monitorada: se enviar acima do contratado, você será avisado para ajustar ou fazer upgrade.
                 </span>
               </label>
-            </div>
+              </div>
+            )}
+            {form.video && (
             <div className="mt-4 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-200">
               🔊 <strong>Áudio:</strong> configure a câmera em <strong>G.711A</strong>. Evite <strong>AAC</strong> — pode causar atraso na abertura do vídeo.
             </div>
+            )}
             {formError && <p className="mt-3 text-sm text-red-400">{formError}</p>}
             <div className="mt-4 flex gap-2">
               <button onClick={handleSubmit} disabled={submitting} className="rounded-md bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 disabled:opacity-50">
@@ -282,17 +297,25 @@ export default function Cameras() {
         {created && (
           <div className="mb-6 rounded-lg border border-emerald-800 bg-emerald-950/40 p-5">
             <h2 className="mb-2 text-base font-semibold text-emerald-300">Câmera criada! ✅</h2>
-            <p className="mb-3 text-sm text-slate-400">Guarde estes dados para configurar a transmissão:</p>
+            <p className="mb-3 text-sm text-slate-400">
+              {lerFuncao(created).video ? 'Guarde estes dados para configurar a transmissão:' : <>Abra <Link to={`/painel/cameras/${created.camera_id}/seguranca`} className="text-blue-300 underline">Gerenciar</Link> → Integração para configurar o envio.</>}
+            </p>
             <dl className="space-y-1 text-sm">
               <Row label="ID" value={created.camera_id} />
               <Row label="Nome" value={created.name} />
-              <Row label="Stream key" value={created.stream_key} />
-              <Row label="RTMP" value={created.rtmp_url} />
-              <Row label="HLS" value={created.hls_url} />
+              {lerFuncao(created).video && (
+                <>
+                  <Row label="Stream key" value={created.stream_key} />
+                  <Row label="RTMP" value={created.rtmp_url} />
+                  <Row label="HLS" value={created.hls_url} />
+                </>
+              )}
             </dl>
+            {lerFuncao(created).video && (
             <div className="mt-3 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-200">
               🔊 <strong>Áudio:</strong> configure a câmera em <strong>G.711A</strong>. Evite <strong>AAC</strong> — pode causar atraso na abertura do vídeo.
             </div>
+            )}
             <button onClick={() => setCreated(null)} className="mt-4 rounded-md border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-500">Fechar</button>
           </div>
         )}
@@ -375,8 +398,8 @@ export default function Cameras() {
                         >
                           {planBusy === c.camera_id ? '…' : (
                             <>
-                              Plano: {PLAN_LABELS[c.plan || 'basico']}
-                              <span className="text-blue-400">· R${PLAN_PRICES[c.plan || 'basico'].toFixed(2).replace('.', ',')}</span>
+                              Plano: {precoDaCamera(c, precos).rotulo}
+                              <PrecoSelo {...precoDaCamera(c, precos)} />
                               <span className="text-blue-500">▾</span>
                             </>
                           )}
@@ -393,7 +416,7 @@ export default function Cameras() {
                           className="rounded-md border border-red-700 px-3 py-1 text-xs text-red-300 hover:border-red-500 disabled:opacity-50">
                           {relayBusy === c.camera_id ? '…' : 'Parar relay'}
                         </button>
-                      ) : (c.youtube_key && c.plan !== 'basico') ? (
+                      ) : (c.youtube_key && c.plan !== 'basico' && lerFuncao(c).video) ? (
                         <button onClick={() => handleRelayStart(c)} disabled={relayBusy === c.camera_id}
                           className="rounded-md border border-emerald-700 px-3 py-1 text-xs text-emerald-300 hover:border-emerald-500 disabled:opacity-50">
                           {relayBusy === c.camera_id ? '…' : 'Iniciar relay'}
@@ -453,31 +476,22 @@ export default function Cameras() {
               <button onClick={() => setPlanModalCam(null)} className="rounded-md border border-slate-700 px-2 py-1 text-sm text-slate-300 hover:border-slate-500">Fechar</button>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              {PLANS.map((p) => {
-                const atual = (planModalCam.plan || 'basico') === p.key
-                return (
-                  <div key={p.key} className={`relative flex flex-col rounded-lg border p-4 ${atual ? 'border-blue-500 bg-blue-950/30' : 'border-slate-700 bg-slate-950'}`}>
-                    {p.popular && !atual && <span className="absolute -top-2 left-4 rounded-full bg-blue-500 px-2 py-0.5 text-[10px] font-semibold text-white">MAIS POPULAR</span>}
-                    {atual && <span className="absolute -top-2 left-4 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold text-white">PLANO ATUAL</span>}
-                    <div className="text-base font-semibold">{p.nome}</div>
-                    <div className="mt-1"><span className="text-2xl font-bold">R${p.preco.toFixed(2).replace('.', ',')}</span><span className="text-xs text-slate-500"> /câmera/mês</span></div>
-                    {p.extra && <div className="mt-1 inline-block rounded bg-purple-950/60 px-2 py-0.5 text-xs text-purple-300">{p.extra}</div>}
-                    <ul className="mt-3 flex-1 space-y-1.5 text-xs text-slate-300">
-                      {p.features.map((f, i) => (
-                        <li key={i} className="flex gap-1.5"><span className="text-emerald-400">✓</span><span>{f}</span></li>
-                      ))}
-                    </ul>
-                    <button
-                      onClick={() => doPlanChange(planModalCam, p.key)}
-                      disabled={atual || planBusy === planModalCam.camera_id}
-                      className={`mt-4 rounded-md px-3 py-2 text-sm font-medium transition ${atual ? 'cursor-default border border-slate-700 text-slate-500' : 'bg-blue-500 text-white hover:bg-blue-600'} disabled:opacity-60`}
-                    >
-                      {atual ? 'Plano atual' : planBusy === planModalCam.camera_id ? 'Trocando…' : `Trocar para ${p.nome}`}
-                    </button>
-                  </div>
-                )
-              })}
+            <div className="mt-4">
+              <CartoesPlano
+                planos={planosDaCamera(planModalCam, precos)}
+                marcado={planModalCam.plan || 'basico'}
+                seloMarcado="PLANO ATUAL"
+                botao={(p) => {
+                  const atual = (planModalCam.plan || 'basico') === p.key
+                  const trocando = planBusy === planModalCam.camera_id
+                  return {
+                    texto: atual ? 'Plano atual' : trocando ? 'Trocando…' : `Trocar para ${p.nome}`,
+                    desabilitado: atual || trocando,
+                    motivo: p.key === 'basico' && !atual && lerFuncao(planModalCam).integracao ? 'Integração exige Pro' : null,
+                    onClick: () => doPlanChange(planModalCam, p.key),
+                  }
+                }}
+              />
             </div>
 
             <div className="mt-4 flex gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200">
@@ -497,5 +511,21 @@ function Row({ label, value }) {
       <dt className="w-20 shrink-0 text-slate-500">{label}</dt>
       <dd className="break-all text-slate-200">{value}</dd>
     </div>
+  )
+}
+
+// camera so de integracao: o cartao do Pro mostra o preco de integracao
+function planosDaCamera(camera, precos) {
+  const planos = aplicarPrecos(precos)
+  if (precoDaCamera({ ...camera, plan: 'pro' }, precos).chave !== 'integracao') return planos
+  return planos.map((p) => (p.key === 'pro' ? { ...p, ...precosDe(precos, 'integracao') } : p))
+}
+
+function PrecoSelo({ preco, precoCheio }) {
+  const desconto = preco < precoCheio
+  return (
+    <span className="text-blue-400" title={desconto ? 'Desconto aplicado na sua conta' : undefined}>
+      · {desconto && <s className="mr-1 text-slate-500">{formatarPreco(precoCheio)}</s>}{formatarPreco(preco)}
+    </span>
   )
 }

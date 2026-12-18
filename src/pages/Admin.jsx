@@ -98,7 +98,7 @@ function SystemHealth() {
     </div>
   )
 }
-const PLAN_LABELS = { basico: 'Básico', pro: 'Pro', premium: 'Premium', grupo: 'Grupo (por grupo criado)' }
+const PLAN_LABELS = { basico: 'Básico', pro: 'Pro', premium: 'Premium', integracao: 'Integração (câmera só de integração)', grupo: 'Grupo (por grupo criado)' }
 
 function DiscountsPanel({ users }) {
   const [discounts, setDiscounts] = useState([])

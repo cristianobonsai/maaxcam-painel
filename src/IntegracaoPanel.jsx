@@ -3,6 +3,7 @@ import { api, ApiError } from './lib/api'
 import { usePermissions } from './hooks/usePermissions'
 import { dispositivoIdValido, modeloPorSalvar, urlComPorta } from './lib/webhook'
 import { lerStatusEnvio } from './lib/statusEnvio'
+import { formatarPreco, precoDaCamera, precosDe } from './lib/planos'
 
 // Modelo que recebe o endereco inteiro num campo so e e vinculado pelo numero do dispositivo.
 const MODELO_INTELBRAS = 'intelbras_vip94180_lpr_ia_ft'
@@ -311,8 +312,10 @@ function ResetVinculoModal({ id, endereco, lat, lng, onClose, onDone }) {
   )
 }
 
-export default function IntegracaoPanel({ id }) {
+export default function IntegracaoPanel({ id, video = true }) {
   const perms = usePermissions()
+  const [precos, setPrecos] = useState(null)
+  useEffect(() => { api.get('/api/plans/precos').then(setPrecos).catch(() => {}) }, [])
   const canEdit = perms.canEditCameras
 
   const [data, setData] = useState(null)
@@ -434,7 +437,7 @@ export default function IntegracaoPanel({ id }) {
 
         {form.enabled && !data.enabled && data.plan === 'basico' && (
           <p className="rounded-md border border-amber-700 bg-amber-900/30 px-3 py-2 text-sm text-amber-300">
-            Ao salvar, o plano desta câmera passa de <strong>Básico</strong> (R$ 9,90/mês) para <strong>Pro</strong> (R$ 29,90/mês, salvo condição negociada).
+            Ao salvar, o plano desta câmera passa de <strong>Básico</strong> ({formatarPreco(precosDe(precos, 'basico').preco)}/mês) para <strong>Pro</strong> ({precoAoLigar(precos, video)}).
           </p>
         )}
 
@@ -916,4 +919,11 @@ export default function IntegracaoPanel({ id }) {
       )}
     </div>
   )
+}
+
+// preco que a camera passa a pagar ao ligar o envio (com o desconto da conta, se houver)
+function precoAoLigar(precos, video) {
+  const p = precoDaCamera({ plan: 'pro', usa_video: video, usa_integracao: true }, precos)
+  const nota = p.preco < p.precoCheio ? ', com o desconto da sua conta' : ', salvo condição negociada'
+  return `${formatarPreco(p.preco)}/mês${nota}`
 }

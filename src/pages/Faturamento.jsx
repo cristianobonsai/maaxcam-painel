@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthContext.jsx'
 const API_URL = import.meta.env.VITE_API_URL || 'https://api.livebybit.com'
 
 const msg = (e) => (e instanceof ApiError ? e.message : 'Erro inesperado.')
-const PLAN_LABELS = { basico: 'Básico', pro: 'Pro', premium: 'Premium', enterprise: 'Enterprise' }
+const PLAN_LABELS = { basico: 'Básico', pro: 'Pro', premium: 'Premium', enterprise: 'Enterprise', integracao: 'Integração' }
 const money = (v) => (v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
 export default function Faturamento() {

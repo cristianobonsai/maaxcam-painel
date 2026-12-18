@@ -7,7 +7,7 @@ import DetalheCobranca from './DetalheCobranca.jsx'
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://api.livebybit.com'
 const money = (v) => (v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-const PLAN_LABELS = { basico: 'Básico', pro: 'Pro', premium: 'Premium', enterprise: 'Enterprise' }
+const PLAN_LABELS = { basico: 'Básico', pro: 'Pro', premium: 'Premium', enterprise: 'Enterprise', integracao: 'Integração' }
 
 // Aba "Cobrança" do Admin: lista clientes (donos) com total, detalhe com resumo,
 // baixar PDF (com dados fiscais), enviar por email (PDF anexado) e editar dados fiscais.

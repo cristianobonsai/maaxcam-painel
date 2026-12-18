@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 const money = (v) => (v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-const PLAN_LABELS = { basico: 'Básico', pro: 'Pro', premium: 'Premium', enterprise: 'Enterprise' }
+const PLAN_LABELS = { basico: 'Básico', pro: 'Pro', premium: 'Premium', enterprise: 'Enterprise', integracao: 'Integração' }
 const fmtDia = (s) => { if (!s) return '—'; const p = String(s).slice(0, 10).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s }
 
 // Resumo de cobranca EXPANSIVEL. Cada plano/grupo abre e mostra as cameras (nome, ID, criacao, plano-desde).

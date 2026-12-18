@@ -1,0 +1,47 @@
+// Tipo da camera (video / integracao): abas que aparecem e preco da conta.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { abasDaCamera, lerFuncao } from '../../src/lib/funcaoCamera.js'
+import { aplicarPrecos, formatarPreco, precoDaCamera } from '../../src/lib/planos.js'
+
+const SO_VIDEO = { usa_video: true, usa_integracao: false }
+const SO_INTEGRACAO = { usa_video: false, usa_integracao: true }
+const AS_DUAS = { usa_video: true, usa_integracao: true }
+const DESCONTO = {
+  basico: { preco: 9.9, preco_cheio: 9.9 }, pro: { preco: 29.9, preco_cheio: 29.9 },
+  premium: { preco: 32.9, preco_cheio: 32.9 }, integracao: { preco: 19.9, preco_cheio: 29.9 },
+}
+
+test('camera sem os campos (API antiga) e de video', () => {
+  assert.deepEqual(lerFuncao({}), { video: true, integracao: false })
+  assert.deepEqual(abasDaCamera({}), abasDaCamera(SO_VIDEO))
+})
+
+test('abas de cada tipo de camera', () => {
+  assert.deepEqual(abasDaCamera(SO_VIDEO), ['edit', 'stream', 'security', 'local', 'monitor', 'cartao'])
+  assert.deepEqual(abasDaCamera(SO_INTEGRACAO), ['edit', 'security', 'local', 'monitor', 'integracao'])
+  assert.deepEqual(abasDaCamera(AS_DUAS), ['edit', 'stream', 'security', 'local', 'monitor', 'cartao', 'integracao'])
+})
+
+test('sem a rota de precos vale a tabela', () => {
+  const planos = aplicarPrecos(null)
+  assert.deepEqual(planos.map((p) => [p.key, p.preco, p.precoCheio]),
+    [['basico', 9.9, 9.9], ['pro', 29.9, 29.9], ['premium', 32.9, 32.9]])
+})
+
+test('desconto de Pro aparece no cartao do Pro', () => {
+  const pro = aplicarPrecos({ pro: { preco: 19.9, preco_cheio: 29.9 } }).find((p) => p.key === 'pro')
+  assert.deepEqual([pro.preco, pro.precoCheio], [19.9, 29.9])
+})
+
+test('camera so de integracao no Pro usa o item Integracao', () => {
+  assert.deepEqual(precoDaCamera({ ...SO_INTEGRACAO, plan: 'pro' }, DESCONTO),
+    { chave: 'integracao', rotulo: 'Integração', preco: 19.9, precoCheio: 29.9 })
+  assert.equal(precoDaCamera({ ...AS_DUAS, plan: 'pro' }, DESCONTO).preco, 29.9)
+  assert.equal(precoDaCamera({ ...SO_INTEGRACAO, plan: 'basico' }, DESCONTO).chave, 'basico')
+  assert.equal(precoDaCamera({ plan: null }, null).rotulo, 'Básico')
+})
+
+test('preco no formato brasileiro', () => {
+  assert.equal(formatarPreco(19.9), 'R$ 19,90')
+})

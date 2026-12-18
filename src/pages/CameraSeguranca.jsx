@@ -5,6 +5,7 @@ import { usePermissions } from '../hooks/usePermissions'
 import LocationEditor from '../LocationEditor.jsx'
 import CartaoPanel from '../CartaoPanel.jsx'
 import IntegracaoPanel from '../IntegracaoPanel.jsx'
+import { lerFuncao } from '../lib/funcaoCamera'
 import AudioLinkPanel from '../components/AudioLinkPanel.jsx'
 import FtpIpCard from '../FtpIpCard.jsx'
 
@@ -705,7 +706,7 @@ export default function CameraSeguranca() {
         ) : tab === 'cartao' ? (
           <CartaoPanel id={id} />
         ) : tab === 'integracao' ? (
-          <IntegracaoPanel id={id} />
+          <IntegracaoPanel id={id} video={lerFuncao(data).video} />
         ) : (
           <LocationEditor cameraId={id} />
         )}
