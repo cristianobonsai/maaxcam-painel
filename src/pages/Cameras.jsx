@@ -4,7 +4,8 @@ import { api, ApiError } from '../lib/api'
 import { usePermissions } from '../hooks/usePermissions'
 import FuncaoCamera from '../components/FuncaoCamera'
 import CartoesPlano, { Preco } from '../components/CartoesPlano'
-import { lerFuncao } from '../lib/funcaoCamera'
+import { estaNoAr, lerFuncao, seloIntegracao } from '../lib/funcaoCamera'
+import SeloIntegracao from '../components/SeloIntegracao'
 import { aplicarPrecos, formatarPreco, precoDaCamera, precosDe, PLAN_LABELS } from '../lib/planos'
 
 const EMPTY = { name: '', brand: '', cloud: '', project: '', qualityTier: '1080p', plan: 'basico', video: true, integracao: false }
@@ -163,12 +164,13 @@ export default function Cameras() {
     })
     .filter((c) => {
       if (statusFilter === 'todas') return true
-      if (statusFilter === 'no_ar') return !!c.is_streaming
+      if (statusFilter === 'no_ar') return estaNoAr(c)
+      if (statusFilter.startsWith('int_')) return naSituacao(c, statusFilter.slice(4))
       if (statusFilter === 'ativa') return !!c.enabled
       if (statusFilter === 'inativa') return !c.enabled
       if (statusFilter === 'youtube') return !!c.youtube_relay_active
       if (statusFilter === 'grupos') return !!c.group_name
-      if (statusFilter === 'ociosa') return !!c.enabled && !c.is_streaming
+      if (statusFilter === 'ociosa') return !!c.enabled && !c.is_streaming && lerFuncao(c).video
       return true
     })
     .sort((a, b) => (a.name || a.camera_id).localeCompare(b.name || b.camera_id, 'pt', { sensitivity: 'base' }))
@@ -181,6 +183,8 @@ export default function Cameras() {
   const planSummary = Object.entries(planCounts)
     .map(([p, n]) => `${PLAN_LABELS[p] || p}: ${n}`)
     .join(' · ')
+
+  const temIntegracao = cameras.some((c) => lerFuncao(c).integracao)
 
   const totalPages = Math.max(1, Math.ceil(visible.length / pageSize))
   const safePage = Math.min(page, totalPages)
@@ -330,6 +334,21 @@ export default function Cameras() {
               <p className="mb-3 text-sm text-slate-400">{planSummary}</p>
             )}
 
+            {temIntegracao && (
+              <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-slate-400">Integração:</span>
+                {SITUACOES.map(([estado, rotulo, cor]) => (
+                  <button
+                    key={estado}
+                    onClick={() => setStatusFilter(statusFilter === `int_${estado}` ? 'todas' : `int_${estado}`)}
+                    className={`rounded-full border px-3 py-1 font-medium transition ${statusFilter === `int_${estado}` ? 'border-blue-500 bg-blue-500 text-white' : `border-slate-700 hover:border-blue-500 ${cor}`}`}
+                  >
+                    {cameras.filter((c) => naSituacao(c, estado)).length} {rotulo}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="mb-3 flex flex-wrap gap-2">
               {statusFilters.map((f) => (
                 <button
@@ -356,7 +375,7 @@ export default function Cameras() {
             </div>
 
             {visible.length === 0 ? (
-              <p className="text-slate-400">Nenhuma câmera encontrada para “{query}”.</p>
+              <p className="text-slate-400">{query ? `Nenhuma câmera encontrada para “${query}”.` : 'Nenhuma câmera neste filtro.'}</p>
             ) : (
               <>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-400">
@@ -381,6 +400,7 @@ export default function Cameras() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold">{c.name || c.camera_id}</span>
                         {c.is_streaming && <span className="rounded-full bg-red-900 px-2 py-0.5 text-xs font-medium text-red-300">● No ar</span>}
+                        {lerFuncao(c).integracao && <SeloIntegracao selo={seloIntegracao(c.integracao_status)} prefixo={lerFuncao(c).video ? 'Integração: ' : ''} />}
                         {c.youtube_relay_active && <span className="rounded-full bg-purple-900 px-2 py-0.5 text-xs font-medium text-purple-300">YouTube</span>}
                         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${c.enabled ? 'bg-emerald-900 text-emerald-300' : 'bg-slate-800 text-slate-400'}`}>
                           {c.enabled ? 'Ativa' : 'Inativa'}
@@ -528,4 +548,14 @@ function PrecoSelo({ preco, precoCheio }) {
       · {desconto && <s className="mr-1 text-slate-500">{formatarPreco(precoCheio)}</s>}{formatarPreco(preco)}
     </span>
   )
+}
+
+const SITUACOES = [
+  ['no_ar', 'no ar', 'text-emerald-300'],
+  ['com_falha', 'com falha', 'text-red-300'],
+  ['sem_comunicacao', 'sem comunicação', 'text-red-300'],
+]
+
+function naSituacao(c, estado) {
+  return c.enabled !== false && lerFuncao(c).integracao && c.integracao_status?.estado === estado
 }

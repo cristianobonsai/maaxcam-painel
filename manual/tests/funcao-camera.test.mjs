@@ -1,7 +1,7 @@
 // Tipo da camera (video / integracao): abas que aparecem e preco da conta.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { abasDaCamera, lerFuncao } from '../../src/lib/funcaoCamera.js'
+import { abasDaCamera, estaNoAr, lerFuncao, precisaDeAcao, seloIntegracao } from '../../src/lib/funcaoCamera.js'
 import { aplicarPrecos, formatarPreco, precoDaCamera } from '../../src/lib/planos.js'
 
 const SO_VIDEO = { usa_video: true, usa_integracao: false }
@@ -44,4 +44,40 @@ test('camera so de integracao no Pro usa o item Integracao', () => {
 
 test('preco no formato brasileiro', () => {
   assert.equal(formatarPreco(19.9), 'R$ 19,90')
+})
+
+const AGORA = new Date('2026-12-17T12:00:00-03:00')
+const st = (estado, desde = null) => ({ estado, desde })
+
+test('texto e cor de cada estado da integracao', () => {
+  const casos = {
+    no_ar: ['No ar', 'verde'], com_falha: ['Com falha', 'vermelho'], sem_comunicacao: ['Sem comunicação', 'vermelho'],
+    aguardando: ['Aguardando a primeira captura', 'cinza'], fora_do_horario: ['Fora do horário', 'cinza'],
+    desligada: ['Integração desligada', 'cinza'],
+  }
+  for (const [estado, [texto, cor]] of Object.entries(casos)) {
+    assert.deepEqual(seloIntegracao(st(estado), AGORA), { texto, cor }, estado)
+  }
+  assert.equal(seloIntegracao(undefined, AGORA), null)
+})
+
+test('sem capturas mostra ha quantas horas', () => {
+  assert.deepEqual(seloIntegracao(st('sem_capturas', '2026-12-17T08:30:00-03:00'), AGORA), { texto: 'Sem capturas há 3 h', cor: 'amarelo' })
+  assert.equal(seloIntegracao(st('sem_capturas', '2026-12-17T11:40:00-03:00'), AGORA).texto, 'Sem capturas há 1 h')
+})
+
+test('no ar: video pela transmissao, so integracao pela captura', () => {
+  assert.equal(estaNoAr({ ...SO_VIDEO, is_streaming: true }), true)
+  assert.equal(estaNoAr({ ...AS_DUAS, is_streaming: false, integracao_status: st('no_ar') }), false)
+  assert.equal(estaNoAr({ ...SO_INTEGRACAO, integracao_status: st('no_ar') }), true)
+  assert.equal(estaNoAr({ ...SO_INTEGRACAO, integracao_status: st('com_falha') }), false)
+})
+
+test('precisa de acao: com falha ou sem comunicacao, so camera ativa', () => {
+  const cam = (estado, extra = {}) => ({ ...SO_INTEGRACAO, enabled: true, integracao_status: st(estado), ...extra })
+  assert.equal(precisaDeAcao(cam('com_falha')), true)
+  assert.equal(precisaDeAcao(cam('sem_comunicacao')), true)
+  assert.equal(precisaDeAcao(cam('sem_capturas')), false)
+  assert.equal(precisaDeAcao(cam('com_falha', { enabled: false })), false)
+  assert.equal(precisaDeAcao({ ...SO_VIDEO, enabled: true, integracao_status: st('com_falha') }), false)
 })

@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import { api, ApiError } from '../lib/api'
 import { usePermissions } from '../hooks/usePermissions'
 import AudioLinkPanel from '../components/AudioLinkPanel.jsx'
+import { lerFuncao } from '../lib/funcaoCamera'
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://api.livebybit.com'
 const EMPTY_FORM = { name: '', youtube_key: '', transition_seconds: 5, enabled: false, resolution_tier: '1080p' }
@@ -548,7 +549,7 @@ export default function Grupos() {
                 {groups.filter((g) => g.id === managingId).map((g) => {
                 const cams = g.cameras || []
                 const used = new Set(cams.map((c) => c.camera_id))
-                const available = cameras.filter((c) => !used.has(c.camera_id) && c.plan === 'premium')
+                const available = cameras.filter((c) => !used.has(c.camera_id) && c.plan === 'premium' && lerFuncao(c).video)
                 return (
                   <div key={g.id} className="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">

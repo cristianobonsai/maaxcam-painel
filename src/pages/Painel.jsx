@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { api, ApiError } from '../lib/api'
 import InviteBanner from '../components/InviteBanner.jsx'
+import { estaNoAr, precisaDeAcao, seloIntegracao } from '../lib/funcaoCamera'
 
 export default function Painel() {
   const { user } = useAuth()
@@ -37,7 +38,7 @@ export default function Painel() {
 
   const total = cams.length
   const ativas = cams.filter((c) => c.enabled).length
-  const noAr = cams.filter((c) => c.is_streaming).length
+  const noAr = cams.filter(estaNoAr).length
 
   const ytCams = cams.filter((c) => c.youtube_key)
   const ytNoAr = cams.filter((c) => c.youtube_relay_active).length
@@ -68,13 +69,13 @@ export default function Painel() {
       </div>
 
       <div className="mt-6">
-        <AtencaoBanner />
+        {!loading && <AtencaoBanner cams={cams} />}
       </div>
     </main>
   )
 }
 
-function AtencaoBanner() {
+function AtencaoBanner({ cams }) {
   const [mon, setMon] = useState(null)
   const [ready, setReady] = useState(false)
   useEffect(() => {
@@ -90,7 +91,11 @@ function AtencaoBanner() {
 
   if (!ready || !mon) return null
 
-  const problems = mon.filter((c) => c.status_geral && c.status_geral !== 'ok')
+  const integracao = cams.filter(precisaDeAcao).map((c) => ({
+    camera_id: c.camera_id, name: c.name, status_geral: c.integracao_status.estado,
+  }))
+  const problems = [...mon.filter((c) => c.status_geral && c.status_geral !== 'ok'), ...integracao]
+  const total = new Set(problems.map((c) => c.camera_id)).size
   if (problems.length === 0) {
     return (
       <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-300">
@@ -105,6 +110,8 @@ function AtencaoBanner() {
     { n: count('instavel'), label: 'instáveis', cls: 'bg-red-500/15 text-red-300' },
     { n: count('saida_off'), label: 'relay desligado', cls: 'bg-amber-500/15 text-amber-300' },
     { n: count('ajustar'), label: 'precisam de ajuste', cls: 'bg-orange-500/15 text-orange-300' },
+    { n: count('com_falha'), label: 'integração com falha', cls: 'bg-red-500/15 text-red-300' },
+    { n: count('sem_comunicacao'), label: 'integração sem comunicação', cls: 'bg-red-500/15 text-red-300' },
   ].filter((x) => x.n > 0)
 
   const reasonOf = (c) => {
@@ -112,7 +119,8 @@ function AtencaoBanner() {
     if (c.status_geral === 'instavel') return `Instável (${c.drops_24h} quedas/24h)`
     if (c.status_geral === 'saida_off') return 'Relay do YouTube desligado'
     if (c.status_geral === 'ajustar') return c.ajustes_motivo || 'Precisa ajustar'
-    return ''
+    const selo = seloIntegracao({ estado: c.status_geral })
+    return selo ? `Integração: ${selo.texto.toLowerCase()}` : ''
   }
   const dotOf = (c) => ((c.status_geral === 'ajustar' || c.status_geral === 'saida_off') ? 'bg-orange-400' : 'bg-red-400')
 
@@ -120,7 +128,7 @@ function AtencaoBanner() {
     <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="font-display text-base font-semibold text-amber-200">
-          {problems.length} {problems.length === 1 ? 'câmera precisa' : 'câmeras precisam'} de atenção
+          {total} {total === 1 ? 'câmera precisa' : 'câmeras precisam'} de atenção
         </span>
         {chips.map((ch, i) => (
           <span key={i} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${ch.cls}`}>{ch.n} {ch.label}</span>
@@ -128,7 +136,7 @@ function AtencaoBanner() {
       </div>
       <ul className="mt-3 divide-y divide-amber-500/15">
         {problems.slice(0, 6).map((c) => (
-          <li key={c.camera_id} className="flex items-center justify-between gap-3 py-2">
+          <li key={`${c.camera_id}-${c.status_geral}`} className="flex items-center justify-between gap-3 py-2">
             <div className="flex items-center gap-2 min-w-0">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotOf(c)}`} />
               <span className="truncate text-sm text-white">{c.name || c.camera_id}</span>

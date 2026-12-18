@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, ApiError } from '../lib/api'
+import { lerFuncao, seloIntegracao } from '../lib/funcaoCamera'
 
 const DEFAULT_CENTER = [-27.49, -48.66]
 const DEFAULT_ZOOM = 11
 
+const COR_SELO = { verde: '#10b981', vermelho: '#ef4444', amarelo: '#f59e0b', cinza: '#3b82f6' }
+
 function color(c) {
   if (!c.enabled) return '#94a3b8'
+  if (!lerFuncao(c).video) return COR_SELO[seloIntegracao(c.integracao_status)?.cor] || '#3b82f6'
   if (c.is_streaming) return '#10b981'
   return '#3b82f6'
 }
 function statusLabel(c) {
   if (!c.enabled) return 'Desativada'
+  if (!lerFuncao(c).video) return seloIntegracao(c.integracao_status)?.texto || 'Integração'
   if (c.is_streaming) return 'No ar'
   return 'Ociosa'
 }
@@ -21,6 +26,7 @@ export default function Mapa() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [withCoords, setWithCoords] = useState(0)
+  const [temSoIntegracao, setTemSoIntegracao] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -37,6 +43,7 @@ export default function Mapa() {
           .filter((c) => coords && coords[c.camera_id])
           .map((c) => ({ ...c, lat: coords[c.camera_id].lat, lng: coords[c.camera_id].lng }))
         setWithCoords(pts.length)
+        setTemSoIntegracao(pts.some((c) => !lerFuncao(c).video))
         renderMap(pts)
       } catch (e) {
         if (active) setError(e instanceof ApiError ? e.message : 'Erro ao carregar.')
@@ -88,6 +95,12 @@ export default function Mapa() {
         <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: '#10b981' }} /> No ar</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: '#3b82f6' }} /> Ociosa</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: '#94a3b8' }} /> Desativada</span>
+        {temSoIntegracao && (
+          <>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COR_SELO.vermelho }} /> Integração com problema</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COR_SELO.amarelo }} /> Integração sem capturas</span>
+          </>
+        )}
       </div>
 
       <div ref={mapEl} className="mt-3 h-[560px] w-full overflow-hidden rounded-xl border border-slate-700" />
