@@ -35,3 +35,5 @@ Resumo das regras da Política de Pagamento:
 - Para contestar uma cobrança, fale com o suporte do LiveByBit até 2 dias úteis antes do vencimento.
 
 Os valores por câmera são: **Básico** R$ 9,90, **Pro** R$ 29,90, **Premium** R$ 32,90, e **R$ 59,90** por grupo de transmissão.
+
+**Integração:** câmera só de integração no plano Pro aparece numa linha própria, **Integração**, com o valor combinado para ela. Câmera que transmite vídeo e também integra é cobrada como **Pro** (ou Premium).

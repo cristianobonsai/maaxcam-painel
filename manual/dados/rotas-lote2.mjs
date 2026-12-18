@@ -45,6 +45,7 @@ function monitoramento(c, cenario, aviso = 'off', resumoLigado = true) {
     m.chronic = { level: cenario === 'cronica' ? 'cuidado' : 'economico', drops_week: 38, days_bad: 6,
       what_to_check: CRONICA_CONFERIR, economy: cenario === 'cronica-economico', summary_on: resumoLigado, can_edit: true }
   }
+  Object.assign(m, { usa_video: c.usa_video !== false, usa_integracao: c.usa_integracao === true, integracao_status: c.integracao_status })
   return m
 }
 

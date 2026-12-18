@@ -22,11 +22,26 @@ const CLIENTE = {
 const CAMERAS_INICIAIS = [
   { camera_id: 'MAADEMO1', name: 'Entrada', enabled: true, is_streaming: true, youtube_relay_active: false,
     group_name: null, plan: 'pro', location: 'Centro', project: 'Padaria Exemplo', brand: 'Intelbras', cloud: '',
-    youtube_key: '', quality_tier: '1080p', stream_key: 'demo-entrada01', playback_id: 'demo-pb-1', lat: -27.5954, lng: -48.548 },
+    youtube_key: '', quality_tier: '1080p', stream_key: 'demo-entrada01', playback_id: 'demo-pb-1', lat: -27.5954, lng: -48.548,
+    usa_video: true, usa_integracao: false },
   { camera_id: 'MAADEMO2', name: 'Estacionamento', enabled: true, is_streaming: false, youtube_relay_active: false,
     group_name: null, plan: 'basico', location: 'Centro', project: 'Padaria Exemplo', brand: 'Hikvision', cloud: '',
-    youtube_key: '', quality_tier: '1080p', stream_key: 'demo-estac02', playback_id: 'demo-pb-2', lat: -27.5961, lng: -48.5448 },
+    youtube_key: '', quality_tier: '1080p', stream_key: 'demo-estac02', playback_id: 'demo-pb-2', lat: -27.5961, lng: -48.5448,
+    usa_video: true, usa_integracao: false },
 ]
+
+// status de envio de capturas (ficticio): "desde" e o ultimo recebimento
+export const envio = (estado) => ({ estado, desde: '2026-12-17T09:41:00-03:00' })
+
+// cameras so de integracao (sem video), usadas apenas nos passos que explicam o status
+export const cameraIntegracao = (n, nome, estado) => ({ camera_id: `MAADEMO${n}`, name: nome, enabled: true, is_streaming: false,
+  youtube_relay_active: false, group_name: null, plan: 'pro', location: 'Centro', project: 'Padaria Exemplo', brand: 'Hikvision', cloud: '',
+  youtube_key: '', quality_tier: '1080p', stream_key: `demo-envio${n}`, playback_id: `demo-pb-${n}`, lat: null, lng: null,
+  usa_video: false, usa_integracao: true, integracao_status: envio(estado) })
+
+// precos de tabela (conta sem desconto)
+const PRECOS = Object.fromEntries(Object.entries({ basico: 9.9, pro: 29.9, premium: 32.9, grupo: 59.9, integracao: 29.9 })
+  .map(([item, preco]) => [item, { preco, preco_cheio: preco }]))
 
 export function estadoInicial() {
   // seguranca: dominios/IPs/tokens por camera; seq: ids deles; cenario: 'atencao' liga o aviso do Dashboard
@@ -65,7 +80,7 @@ function seguranca(c, estado) {
   }
 }
 
-const CAMPOS_EDITAVEIS = ['name', 'brand', 'cloud', 'project', 'enabled', 'quality_tier', 'plan', 'youtube_key']
+const CAMPOS_EDITAVEIS = ['name', 'brand', 'cloud', 'project', 'enabled', 'quality_tier', 'plan', 'youtube_key', 'usa_video', 'usa_integracao']
 
 // PNG solido (zlib + CRC) para a "foto" da camera: sem imagem real.
 function crc32(buf) {
@@ -104,6 +119,7 @@ export function rotas(estado) {
       ...(estado.me_convidado ? { owner_id: 'demo-dono', owner_email: 'dono@exemplo.com' } : {}),
     } }) },
     { metodo: 'GET', padrao: /^\/api\/cameras\?mine=1$/, resposta: () => ({ json: estado.cameras.map((c) => ({ ...c })) }) },
+    { metodo: 'GET', padrao: /^\/api\/plans\/precos$/, resposta: () => ({ json: PRECOS }) },
     {
       metodo: 'POST', padrao: /^\/api\/cameras$/,
       resposta: (_m, corpo) => {
@@ -111,7 +127,8 @@ export function rotas(estado) {
         const c = { camera_id: `MAADEMO${n}`, name: (corpo?.name || 'Nova câmera'), enabled: true, is_streaming: false,
           youtube_relay_active: false, group_name: null, plan: corpo?.plan || 'basico', location: '', project: corpo?.project || '',
           brand: corpo?.brand || '', cloud: corpo?.cloud || '', youtube_key: '', lat: null, lng: null, quality_tier: corpo?.quality_tier || '1080p',
-          stream_key: `demo-nova${String(n).padStart(2, '0')}`, playback_id: `demo-pb-${n}` }
+          stream_key: `demo-nova${String(n).padStart(2, '0')}`, playback_id: `demo-pb-${n}`,
+          usa_video: corpo?.usa_video !== false, usa_integracao: corpo?.usa_integracao === true }
         estado.cameras.push(c)
         return { json: { camera_id: c.camera_id, name: c.name, stream_key: c.stream_key, rtmp_url: rtmpUrl(c),
           hls_url: `https://play.livebybit.com/hls/${c.stream_key}.m3u8` } }
@@ -125,6 +142,7 @@ export function rotas(estado) {
       metodo: 'PUT', padrao: /^\/api\/cameras\/([^/?]+)$/,
       resposta: (m, corpo) => comCamera(estado, m[1], (c) => {
         for (const k of CAMPOS_EDITAVEIS) if (corpo && k in corpo) c[k] = corpo[k]
+        if (c.usa_integracao && c.plan === 'basico') c.plan = 'pro'
         return { json: { ...c } }
       }),
     },

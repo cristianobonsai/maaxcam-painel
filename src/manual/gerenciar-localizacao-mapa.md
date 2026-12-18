@@ -36,3 +36,5 @@ No menu, **Mapa** (e o botão **Mapa** no alto da lista de câmeras) mostra toda
 - Ao clicar num ponto, abre um **balão** (**3**) com o nome, o local, o estado e o link **Gerenciar**, que abre a tela da câmera.
 
 Câmera sem localização não aparece no mapa. Se nenhuma tiver, o painel avisa: "Nenhuma câmera com localização ainda. Abra uma câmera → aba **Localização** para definir."
+
+**Câmera só de integração no mapa:** o pino segue o estado do envio (verde no ar, vermelho com falha ou sem comunicação, amarelo sem capturas).

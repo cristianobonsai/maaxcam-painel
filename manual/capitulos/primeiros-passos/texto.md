@@ -35,10 +35,13 @@ Aqui aparecem todas as câmeras da sua conta. Para cadastrar uma nova, clique em
 ![Formulário de nova câmera](img:primeiros-passos-05-formulario)
 
 1. Escreva um nome que ajude você a reconhecer a câmera, por exemplo o lugar onde ela fica (**1**).
-2. Escolha o plano da câmera (**2**).
-3. Clique em **Criar câmera** (**3**).
+2. Em **Como esta câmera vai funcionar?** (**2**), marque pelo menos uma opção:
+   - **Transmissão de vídeo:** chave RTMP, link do vídeo, player e YouTube.
+   - **Integração:** envio de capturas ou imagens da câmera para servidores externos, por webhook ou FTP.
+3. Escolha o plano (**3**). Cada quadro mostra o que está incluído e o valor por câmera por mês. Marcando **Integração**, o **Básico** fica bloqueado: a integração exige o **Pro**. Se a sua conta tem um desconto combinado, o quadro mostra o valor cheio riscado, o seu valor e o aviso **Desconto aplicado na sua conta**.
+4. Clique em **Criar câmera** (**4**).
 
-Os outros campos são opcionais.
+Os outros campos são opcionais. Se você marcar só **Integração**, aparece um quadro único com o valor da integração (plano Pro) e a câmera não transmite vídeo: depois de criada, o próximo passo é a aba **Integração** (capítulo **Gerenciar: Integração**), e as seções 6 a 9 abaixo não se aplicam.
 
 ## 6. Guardar a chave e o endereço da transmissão
 

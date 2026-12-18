@@ -60,3 +60,5 @@ A aba **Acessos** mostra **quem entrou no painel**: o usuário, o **IP** de onde
 - A consulta de período (**1**) funciona como a das quedas: escolha as datas, clique em **Consultar** e, se quiser, exporte em PDF ou Excel.
 - A busca (**2**) filtra a lista por usuário.
 - A lista (**3**) mostra os acessos da última semana, do mais recente para o mais antigo.
+
+Câmeras só de integração não entram nos relatórios de quedas e de disponibilidade, porque não transmitem vídeo.

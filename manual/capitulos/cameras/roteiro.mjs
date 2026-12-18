@@ -1,5 +1,7 @@
-// roteiro.mjs - capitulo "Câmeras" (3 passos): a lista, a troca de plano e a exclusao (so abre o aviso, nunca confirma).
+// roteiro.mjs - capitulo "Câmeras" (4 passos): a lista, a troca de plano, a exclusao (so abre o aviso) e o status da integracao.
 // Dados 100 % ficticios (cliente "Padaria Exemplo"). A camera "Entrada" (Pro) ganha uma chave do YouTube para mostrar o botao de relay.
+
+import { cameraIntegracao, envio } from '../../dados/rotas.mjs'
 
 const LINHA = (nome) => `li:has-text("${nome}")`
 
@@ -48,6 +50,23 @@ export default {
       destacar: [
         { por: 'css', nome: 'div[class*="border-red-900"] p:has-text("Esta ação")', numero: 'esquerda' },
         { por: 'css', nome: 'div[class*="border-red-900"] button:text-is("Cancelar")', numero: 'abaixo' },
+      ],
+    },
+    {
+      id: 'integracao', titulo: 'Câmeras de integração', contexto: 'logado', ir: '/painel/cameras',
+      legenda: 'Com câmeras de integração, o alto da lista resume quantas estão no ar, com falha e sem comunicação, e cada linha mostra o estado.',
+      acao: async ({ page, mock }) => {
+        const estado = mock.estado()
+        if (!estado.cameras.some((c) => c.name === 'Portaria')) {
+          Object.assign(estado.cameras[0], { usa_integracao: true, integracao_status: envio('no_ar') })
+          estado.cameras.push(cameraIntegracao(7, 'Portaria', 'com_falha'), cameraIntegracao(8, 'Saída de veículos', 'sem_comunicacao'))
+        }
+        await page.reload()
+        await page.getByText('Integração:').first().waitFor()
+      },
+      destacar: [
+        { por: 'css', nome: 'div.mb-3.flex.flex-wrap.items-center.gap-2.text-xs', numero: 'esquerda' },
+        { por: 'css', nome: `${LINHA('Portaria')} >> nth=0`, numero: 'esquerda' },
       ],
     },
   ],

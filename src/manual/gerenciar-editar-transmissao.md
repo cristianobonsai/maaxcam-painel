@@ -1,6 +1,6 @@
 # Gerenciar: Editar e Transmissão
 
-Na lista de **Câmeras**, o botão **Gerenciar** abre a tela da câmera. No alto ficam o nome e o código da câmera e, no canto direito, o selo **Público** ou **Privado** (explicado no capítulo **Gerenciar: Segurança**). Logo abaixo há sete abas: **Editar**, **Transmissão**, **Segurança**, **Localização**, **Monitoramento**, **Cartões** e **Integração**.
+Na lista de **Câmeras**, o botão **Gerenciar** abre a tela da câmera. No alto ficam o nome e o código da câmera e, no canto direito, o selo **Público** ou **Privado** (explicado no capítulo **Gerenciar: Segurança**). Logo abaixo ficam as abas, que dependem de como a câmera funciona: câmera de vídeo tem **Editar**, **Transmissão**, **Segurança**, **Localização**, **Monitoramento** e **Cartões**; marcando **Integração**, aparece também a aba **Integração**; câmera só de integração tem **Editar**, **Segurança**, **Localização**, **Monitoramento** e **Integração**, sem o selo de privacidade.
 
 Este capítulo explica as duas primeiras. Nas imagens, os números vermelhos indicam onde você deve olhar ou clicar.
 
@@ -11,10 +11,11 @@ Este capítulo explica as duas primeiras. Nas imagens, os números vermelhos ind
 As abas ficam no alto da tela (**1**) e o selo de privacidade no canto (**2**). Na aba **Editar** você muda os dados da câmera:
 
 - **Nome** (**3**): é obrigatório. Use um nome que ajude a reconhecer a câmera, por exemplo o lugar onde ela fica. **Marca**, **Cloud** e **Projeto/Cliente** são opcionais e servem para organizar e buscar na lista.
-- **Qualidade contratada** (**4**): 1080p ou inferior (15 fps), 2K / QHD (30 fps) ou 4K / UHD (30 fps). Qualidades acima de 1080p têm custo adicional. Cobramos pelo que a câmera realmente envia: se houver diferença entre o contratado e o enviado, você é avisado para ajustar.
-- **Câmera ativa** (**5**): desmarque para desativar a câmera. Ela passa a aparecer como **Inativa** na lista.
+- **Como esta câmera vai funcionar?** (**4**): **Transmissão de vídeo**, **Integração** ou as duas (pelo menos uma). Marcar **Integração** em uma câmera **Básico** passa a câmera para o **Pro**, e a tela avisa o novo valor antes de salvar. Não dá para desmarcar **Integração** com o envio ligado, nem **Transmissão de vídeo** com a retransmissão para o YouTube ligada ou com a câmera em um grupo.
+- **Qualidade contratada** (**5**): 1080p ou inferior (15 fps), 2K / QHD (30 fps) ou 4K / UHD (30 fps). Qualidades acima de 1080p têm custo adicional. Cobramos pelo que a câmera realmente envia: se houver diferença entre o contratado e o enviado, você é avisado para ajustar.
+- **Câmera ativa** (**6**): desmarque para desativar a câmera. Ela passa a aparecer como **Inativa** na lista.
 
-Depois de mudar, clique em **Salvar** (**6**). Aparece a mensagem **Alterações salvas**. O botão **Salvar** só aparece para quem tem permissão de editar câmeras.
+Depois de mudar, clique em **Salvar** (**7**). Aparece a mensagem **Alterações salvas**. O botão **Salvar** só aparece para quem tem permissão de editar câmeras.
 
 A localização da câmera fica na aba **Localização**, e a chave do YouTube na aba **Transmissão**.
 

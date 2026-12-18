@@ -20,6 +20,7 @@ export default {
         { por: 'css', nome: 'div.flex.gap-6.border-b', numero: 'esquerda' },
         { por: 'css', nome: 'span:text-is("Público")', numero: 'esquerda' },
         { por: 'css', nome: 'input[placeholder="Ex.: Portão da frente"]', numero: 'direita' },
+        { por: 'css', nome: 'fieldset', numero: 'direita' },
         { por: 'css', nome: 'select', numero: 'direita' },
         { por: 'css', nome: 'label:has-text("Câmera ativa")', numero: 'direita' },
         { papel: 'button', nome: 'Salvar', numero: 'direita' },

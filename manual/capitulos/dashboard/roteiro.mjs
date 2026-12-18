@@ -1,6 +1,8 @@
 // roteiro.mjs - capitulo "Dashboard" (2 passos): os numeros do topo e o aviso de "precisa de atencao".
 // Dados 100 % ficticios (cliente "Padaria Exemplo"); o aviso e ligado pelo cenario 'atencao' do mock.
 
+import { cameraIntegracao } from '../../dados/rotas.mjs'
+
 const KPI = (n) => ({ por: 'css', nome: `main div.grid > div:nth-child(${n})`, numero: 'acima' })
 
 export default {
@@ -19,6 +21,7 @@ export default {
       legenda: 'Se alguma câmera tiver problema, a faixa fica amarela, lista as câmeras e mostra o botão Gerenciar de cada uma.',
       acao: async ({ page, mock }) => {
         mock.estado().cenario = 'atencao'
+        mock.estado().cameras.push(cameraIntegracao(7, 'Portaria', 'com_falha'))
         await page.reload()
         await page.getByText('precisam de atenção').first().waitFor()
       },

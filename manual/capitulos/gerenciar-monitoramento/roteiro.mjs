@@ -1,6 +1,8 @@
 // roteiro.mjs - capitulo "Gerenciar: Monitoramento" (5 passos): estado normal, avisos de problema, chave duplicada e a linha
 // "Avisos desta camera" (ligados e silenciados). Camera "Entrada". Os cenarios 'problemas' e 'duplicada' vem do mock (nada real).
 
+import { envio } from '../../dados/rotas.mjs'
+
 const LINHA = (rotulo) => `div:has(> span:text-is("${rotulo}"))`
 const CARD = (titulo) => `section:has(h2:text-is("${titulo}"))`
 
@@ -105,6 +107,20 @@ export default {
       },
       destacar: [
         { por: 'css', nome: 'div[class*="bg-sky-500/10"]:has-text("reduzimos temporariamente")', numero: 'esquerda' },
+      ],
+    },
+    {
+      id: 'integracao', titulo: 'Envio de capturas', contexto: 'logado',
+      legenda: 'Em câmera com integração, o quadro Integração mostra o estado do envio e o último recebimento.',
+      acao: async ({ page, loc, mock }) => {
+        mock.estado().monitoramento = null
+        Object.assign(mock.estado().cameras[0], { usa_integracao: true, integracao_status: envio('no_ar') })
+        await page.reload()
+        await abrirMonitoramento({ page, loc })
+        await page.getByText('Último recebimento:').first().waitFor()
+      },
+      destacar: [
+        { por: 'css', nome: CARD('Integração'), numero: 'esquerda' },
       ],
     },
   ],

@@ -37,15 +37,16 @@ export default {
       destacar: [{ papel: 'button', nome: 'Nova câmera', numero: 'abaixo' }],
     },
     {
-      id: 'formulario', titulo: 'Preencher os dados da câmera', contexto: 'logado',
-      legenda: 'Dê um nome à câmera (por exemplo, o lugar onde ela fica), escolha o plano e clique em "Criar câmera".',
+      id: 'formulario', titulo: 'Preencher os dados da câmera', contexto: 'logado', viewport: { width: 1440, height: 1250 },
+      legenda: 'Dê um nome à câmera, diga como ela vai funcionar, escolha o plano e clique em "Criar câmera".',
       acao: async ({ page, loc }) => {
         await (await loc({ papel: 'button', nome: 'Nova câmera' })).click()
         await (await loc({ papel: 'textbox', nome: /^Nome/, texto: 'Nome' })).fill(NOME_CAMERA)
       },
       destacar: [
         { papel: 'textbox', nome: /^Nome/, texto: 'Nome' },
-        { papel: 'combobox', nome: /Plano desta câmera/, texto: 'Plano desta câmera', numero: 'direita' },
+        { por: 'css', nome: 'fieldset', numero: 'esquerda' },
+        { por: 'css', nome: 'div[class*="sm:grid-cols-3"]', numero: 'esquerda' },
         { papel: 'button', nome: 'Criar câmera' },
       ],
     },

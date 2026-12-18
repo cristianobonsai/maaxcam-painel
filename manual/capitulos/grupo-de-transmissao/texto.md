@@ -90,3 +90,5 @@ Depois de salvo, aparece o selo **Link no ar** (verde) ou **Link fora do ar desd
 - Se o link cair, o grupo fica em **silêncio** e **o vídeo continua**. Quando o link voltar, o áudio volta sozinho.
 - Funcionam endereços de áudio contínuo (MP3, AAC, Ogg). Listas `.m3u8` e páginas que pedem login não funcionam.
 - O conteúdo da rádio é responsabilidade sua: use só áudio que você tem direito de transmitir.
+
+Câmera só de integração não transmite vídeo e por isso não aparece na lista para entrar em um grupo.

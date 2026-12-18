@@ -73,3 +73,9 @@ Junto vem a linha **Resumo semanal desta câmera** (**1**). Toda **segunda-feira
 ![Aviso do modo econômico](img:gerenciar-monitoramento-07-modo-economico)
 
 Se a câmera segue oscilando por muitas semanas, para manter o serviço estável para você e para os outros clientes **reduzimos temporariamente** a frequência da foto automática e dos reinícios da transmissão para o YouTube dessa câmera (**1**). **A imagem e o link seguem funcionando normalmente.** Quando ela ficar **7 dias estável**, tudo volta ao normal sozinho, sem você precisar pedir nada.
+
+## 7. Envio de capturas (câmera com integração)
+
+![Quadro Integração com o estado do envio](img:gerenciar-monitoramento-08-integracao)
+
+Em câmera marcada com **Integração**, o quadro **Integração** (**1**) mostra o estado do envio (os mesmos selos da lista, explicados no capítulo **Câmeras**) e a data e hora do **último recebimento**. Em câmera só de integração, esse é o único quadro desta aba.

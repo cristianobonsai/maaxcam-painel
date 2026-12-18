@@ -16,7 +16,11 @@ export default {
     {
       id: 'ativar', titulo: 'Ativar a integração', contexto: 'logado', ir: '/painel/cameras/MAADEMO1/seguranca',
       legenda: 'Ligue a chave para ativar a integração, escolha o tipo de reconhecimento e informe as credenciais.',
-      acao: abrirIntegracao,
+      acao: async ({ page, loc, mock }) => {
+        Object.assign(mock.estado().cameras[0], { usa_integracao: true })
+        await page.reload()
+        await abrirIntegracao({ page, loc })
+      },
       destacar: [
         { por: 'css', nome: 'button[role="switch"]', numero: 'esquerda' },
         { por: 'css', nome: 'div.inline-flex.rounded-md.border >> nth=0', numero: 'direita' },

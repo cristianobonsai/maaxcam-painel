@@ -2,7 +2,7 @@
 
 A aba **Integração** liga a câmera à **Carbigdata**: a cada evento de detecção de veículo (a "linha virtual" da câmera), a câmera envia uma foto para a Carbigdata. Use esta aba **somente se você contratou o serviço com a Carbigdata**. É ela quem fornece o **Device ID** e a **chave de API** que você vai informar aqui. Outras integrações poderão aparecer nesta aba no futuro.
 
-Para abrir, clique em **Gerenciar** na câmera e depois em **Integração**. Nas imagens, os números vermelhos indicam onde você deve olhar ou clicar.
+A aba só aparece em câmera marcada com **Integração** (no cadastro ou na aba **Editar**). Para abrir, clique em **Gerenciar** na câmera e depois em **Integração**. Nas imagens, os números vermelhos indicam onde você deve olhar ou clicar.
 
 Quem usa esta aba: o **dono da conta** e os convidados com a permissão **Editar câmeras**, nas câmeras liberadas para eles (veja **Usuários: Convidados**). Para os outros convidados, a aba só mostra um aviso de falta de permissão.
 
@@ -10,7 +10,7 @@ Quem usa esta aba: o **dono da conta** e os convidados com a permissão **Editar
 
 ![Chave de ativação, tipo de reconhecimento e credenciais](img:gerenciar-integracao-01-ativar)
 
-1. **Chave de ativação** (**1**): liga e desliga a integração desta câmera. A integração exige o plano **Pro** ou **Premium**: ao salvar com a chave ligada, uma câmera do plano **Básico** passa para o **Pro**, e a tela avisa antes. Desligar a integração não volta o plano sozinho: para voltar ao Básico, desligue, salve e troque o plano em **Câmeras**. Convidados precisam também da permissão **Trocar plano** para ativar em uma câmera Básico.
+1. **Chave de ativação** (**1**): liga e desliga a integração desta câmera. A integração exige o plano **Pro** ou **Premium**: ao salvar com a chave ligada, uma câmera do plano **Básico** passa para o **Pro**, e a tela avisa antes. Desligar o envio não volta o plano sozinho: para voltar ao Básico, desligue e salve, desmarque **Integração** na aba **Editar** e troque o plano em **Câmeras**. Convidados precisam também da permissão **Trocar plano** para ativar em uma câmera Básico.
 2. **Tipo de reconhecimento** (**2**): como as fotos chegam à Carbigdata.
    - **Interno (LiveByBit):** a câmera manda as fotos por **SFTP** para o LiveByBit, e o LiveByBit reenvia para a Carbigdata.
    - **Externo (Carbigdata):** a câmera envia a foto para o LiveByBit por **webhook** (ou, na Hikvision iDS-TCM403-BI, também por **FTP**, veja a seção 9), e o LiveByBit reenvia para a Carbigdata. Não usa SFTP.

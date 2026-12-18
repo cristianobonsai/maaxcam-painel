@@ -46,3 +46,5 @@ O quadro **Envio por FTP** (**1**) só interessa a quem usa a aba **Integração
 - Informe o **IP público fixo** do local onde a câmera está instalada e clique em **Salvar IP**. É um endereço só, por exemplo `203.0.113.21`. Endereços internos da rede (como os que começam com `192.168`) não servem.
 - O servidor **só aceita a câmera a partir desse endereço**. Sem um IP fixo contratado com a operadora, não use FTP. A mudança vale em até 1 minuto.
 - Com o FTP em uso, o quadro mostra o IP liberado e o **último recebimento**. Se passar de 1 hora sem receber, aparece um aviso: confira se o IP do local mudou e atualize o campo. Em um local com pouco movimento, o aviso também pode aparecer sem que haja problema.
+
+**Câmera só de integração:** como ela não transmite vídeo, a aba **Segurança** mostra só o quadro do **IP fixo para envio por FTP**.

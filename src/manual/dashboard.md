@@ -12,7 +12,7 @@ Cada quadro é uma contagem:
 
 1. **Câmeras:** quantas câmeras existem na sua conta.
 2. **Ativas:** quantas estão ativas. Uma câmera "inativa" foi desligada por você na aba **Editar** da tela da câmera e não entra nessa conta.
-3. **No ar:** quantas estão enviando imagem para o LiveByBit neste momento (o selo **LIVE**).
+3. **No ar:** quantas estão enviando imagem para o LiveByBit neste momento (o selo **LIVE**). Câmera só de integração conta aqui quando teve captura aceita na última hora.
 4. **Grupos:** quantos grupos de transmissão você tem, e quantos estão no ar ou parados. Só mostra número se você usa o recurso **Grupo de transmissão**.
 5. **YouTube no ar:** quantas câmeras estão transmitindo para o YouTube agora, e quantas estão paradas.
 
@@ -28,6 +28,7 @@ Se alguma câmera tiver problema, a faixa verde vira um aviso amarelo (**1**). E
 - **Instável:** a câmera cai com frequência. O aviso mostra quantas quedas houve nas últimas 24 horas.
 - **Relay desligado:** a transmissão dessa câmera para o YouTube está desligada.
 - **Precisa de ajuste:** alguma configuração da câmera pode melhorar. O aviso diz qual.
+- **Integração: com falha** ou **Integração: sem comunicação:** o envio de capturas dessa câmera não está funcionando (veja o capítulo **Câmeras**).
 
 Em cada linha há o botão **Gerenciar** (**2**): clique nele para abrir a tela da câmera e investigar. Se mais de 6 câmeras tiverem problema, o aviso mostra as 6 primeiras e o link **ver todas**.
 
